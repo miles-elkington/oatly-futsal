@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920">
+  <title>Joga BonitOAT — Live Leaderboard</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="bg-wrapper"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-left">
+      <img src="assets/branding/oatly/LOGO A/Oatly_logo_A_sRGB_Black.png" alt="Oatly" class="oatly-logo">
+      <h1 class="site-title">JOGA BONIT<span class="highlight">OAT</span></h1>
+    </div>
+    <div class="header-sponsors">
+      <span>Sponsored by</span>
+      <img src="assets/branding/sponsors/grifter/GRIFTER-LOGO-NO-SHADE.png" alt="Grifter" class="sponsor-logo">
+      <img src="assets/branding/sponsors/MONIN_LOGO_WHITE_1.png" alt="Monin" class="sponsor-logo invert-dark">
+      <img src="assets/branding/sponsors/FBR cafe .webp" alt="FBR Cafe" class="sponsor-logo">
+    </div>
+  </header>
+
+  <!-- Round Robin View -->
+  <div id="roundRobinView" class="view-transition">
+    <div class="round-indicator">
+      <h2 id="roundLabel">Round 1</h2>
+    </div>
+
+    <div class="round-robin-layout">
+      <!-- Leaderboard LEFT -->
+      <div class="leaderboard-container">
+        <table class="leaderboard-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th class="col-team">Team</th>
+              <th></th>
+              <th>W</th>
+              <th>D</th>
+              <th>L</th>
+              <th>GD</th>
+              <th>PTS</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Fixtures/Draw RIGHT -->
+      <div class="fixtures-column" id="fixturesColumn"></div>
+    </div>
+  </div>
+
+  <!-- Semi-Final Title Card -->
+  <div class="sf-title-overlay" id="sfTitleOverlay">
+    <div class="sf-title-content">
+      <h1>Semi-Finals</h1>
+      <div class="sf-matchups" id="sfMatchups"></div>
+    </div>
+  </div>
+
+  <!-- Finals View -->
+  <div id="finalsView" class="finals-container">
+    <!-- LAYER 0: Explosion flash on entry -->
+    <div class="explosion-flash"></div>
+    <!-- LAYER 1: Speed lines -->
+    <div class="speed-lines"></div>
+    <!-- LAYER 2: Laser beams -->
+    <div class="laser-beams">
+      <div class="laser-beam"></div>
+      <div class="laser-beam"></div>
+      <div class="laser-beam"></div>
+      <div class="laser-beam"></div>
+      <div class="laser-beam"></div>
+    </div>
+    <!-- LAYER 3: Flames bottom -->
+    <div class="flame-layer"></div>
+    <!-- LAYER 4: Flames top -->
+    <div class="flame-layer-top"></div>
+    <!-- LAYER 5: Energy particles (spawned by JS) -->
+    <div class="energy-particles" id="energyParticles"></div>
+
+    <h2 class="finals-title" id="finalsTitle">Finals</h2>
+    <div class="bracket">
+      <!-- SF1 left -->
+      <div class="bracket-match active" id="sf1Match">
+        <div class="bracket-match-label">Semi-Final 1</div>
+        <div class="bracket-team" id="sf1Home">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+        <div class="bracket-vs">VS</div>
+        <div class="bracket-team" id="sf1Away">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+      </div>
+
+      <!-- GF center -->
+      <div class="bracket-match grand-final" id="gfMatch">
+        <div class="bracket-match-label">Grand Final</div>
+        <div class="bracket-team" id="gfHome">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+        <div class="bracket-vs">VS</div>
+        <div class="bracket-team" id="gfAway">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+      </div>
+
+      <!-- SF2 right -->
+      <div class="bracket-match active" id="sf2Match">
+        <div class="bracket-match-label">Semi-Final 2</div>
+        <div class="bracket-team" id="sf2Home">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+        <div class="bracket-vs">VS</div>
+        <div class="bracket-team" id="sf2Away">
+          <div class="bracket-team-info">
+            <img class="team-logo" src="" alt="" style="display:none">
+            <span class="team-name">TBD</span>
+          </div>
+          <span class="bracket-score">-</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Winner Overlay -->
+  <div class="winner-overlay" id="winnerOverlay">
+    <div class="winner-content">
+      <h1>CHAMPIONS</h1>
+      <img class="winner-logo" id="winnerLogo" src="" alt="">
+      <div class="winner-thanks">Thanks for playing!</div>
+      <div class="final-standings" id="finalStandings"></div>
+    </div>
+    <div class="winner-footer">
+      <span>Hosted by</span>
+      <img src="assets/branding/oatly/LOGO A/Oatly_logo_A_sRGB_Black.png" alt="Oatly" class="host-logo">
+      <img src="assets/branding/sponsors/ultra-football-logo-nobg.png" alt="Ultra Football" class="host-logo">
+      <span style="margin-left:20px">Sponsored by</span>
+      <img src="assets/branding/sponsors/grifter/GRIFTER-LOGO-NO-SHADE.png" alt="Grifter" class="sponsor-logo">
+      <img src="assets/branding/sponsors/MONIN_LOGO_WHITE_1.png" alt="Monin" class="sponsor-logo invert-dark">
+      <img src="assets/branding/sponsors/FBR cafe .webp" alt="FBR Cafe" class="sponsor-logo">
+    </div>
+  </div>
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- Hosted by (bottom right on leaderboard/finals views) -->
+  <div class="hosted-by" id="hostedBy">
+    <span>Hosted by</span>
+    <img src="assets/branding/oatly/LOGO A/Oatly_logo_A_sRGB_Black.png" alt="Oatly" class="host-logo">
+    <span>&amp;</span>
+    <img src="assets/branding/sponsors/ultra-football-logo-nobg.png" alt="Ultra Football" class="host-logo">
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <script>
+    // ==========================================
+    // Projector Display Logic
+    // ==========================================
+
+    let currentMatches = {};
+    let currentPhase = 'roundRobin';
+    let previousStandings = [];
+    let sfTitleShown = false;
+
+    // --- Check if a specific team has played at least 1 match ---
+    function teamHasPlayed(teamId, matches) {
+      return FIXTURES.some(f => {
+        if (f.home !== teamId && f.away !== teamId) return false;
+        const m = matches[f.id];
+        return m && m.homeScore !== undefined && m.awayScore !== undefined;
+      });
+    }
+
+    // --- Check if previous state was all-zeros (no differentiation) ---
+    function wasAllZeros() {
+      if (previousStandings.length === 0) return true;
+      return previousStandings.every(s => s.pts === 0 && s.gf === 0 && s.ga === 0);
+    }
+
+    // --- FLIP Animation for Row Reorder ---
+    // Hero row: the single biggest upward mover gets magnify → hold → slide
+    // All other moved rows: smooth slide with aggressive S-curve easing
+    // Easing: cubic-bezier(0.76, 0, 0.24, 1) — fast in the middle, decisive snap
+    function flipAnimateRows(tbody, newHTML, standings) {
+      const rows = tbody.querySelectorAll('tr[data-team]');
+
+      // FIRST: Record current positions
+      const firstPositions = {};
+      rows.forEach((row, index) => {
+        const teamId = row.dataset.team;
+        const rect = row.getBoundingClientRect();
+        firstPositions[teamId] = { top: rect.top, index: index };
+      });
+
+      // Update the DOM
+      tbody.innerHTML = newHTML;
+
+      if (Object.keys(firstPositions).length === 0) return;
+      if (wasAllZeros()) return;
+
+      const SLIDE_EASING = 'cubic-bezier(0.76, 0, 0.24, 1)';
+      const SLIDE_DURATION = '0.45s';
+      const HERO_MAGNIFY_DURATION = '0.25s';
+      const HERO_HOLD_MS = 600;
+      const HERO_SLIDE_DURATION = '0.5s';
+
+      // Categorise moved rows
+      const newRows = tbody.querySelectorAll('tr[data-team]');
+      const allMoved = [];
+
+      newRows.forEach((row, newIndex) => {
+        const teamId = row.dataset.team;
+        const oldPos = firstPositions[teamId];
+        if (!oldPos) return;
+
+        const newRect = row.getBoundingClientRect();
+        const deltaY = oldPos.top - newRect.top;
+        if (Math.abs(deltaY) < 2) return;
+
+        const positionsJumped = oldPos.index - newIndex; // positive = moved UP
+        allMoved.push({ row, deltaY, teamId, positionsJumped, newIndex, oldIndex: oldPos.index });
+      });
+
+      if (allMoved.length === 0) return;
+
+      // Pick the single hero: the row that jumped up the most positions
+      let heroIdx = -1;
+      let maxJump = 0;
+      allMoved.forEach((m, i) => {
+        if (m.positionsJumped > maxJump) {
+          maxJump = m.positionsJumped;
+          heroIdx = i;
+        }
+      });
+
+      // Only hero if it actually moved up (not just displaced down)
+      const hero = maxJump > 0 ? allMoved[heroIdx] : null;
+      const others = allMoved.filter((m, i) => i !== heroIdx || !hero);
+
+      // Position ALL moved rows at their old positions instantly
+      allMoved.forEach(m => {
+        m.row.style.transform = 'translateY(' + m.deltaY + 'px)';
+        m.row.style.transition = 'none';
+      });
+
+      // Force layout
+      tbody.getBoundingClientRect();
+
+      if (hero) {
+        // HERO: magnify in place → hold → slide to new position
+        // Stage 1: scale up at old position
+        hero.row.style.transition = 'transform ' + HERO_MAGNIFY_DURATION + ' ' + SLIDE_EASING;
+        hero.row.style.transform = 'translateY(' + hero.deltaY + 'px) scale(1.05)';
+        hero.row.classList.add('flip-promoted');
+
+        // Stage 2: after hold, slide to new position
+        setTimeout(() => {
+          hero.row.style.transition = 'transform ' + HERO_SLIDE_DURATION + ' ' + SLIDE_EASING;
+          hero.row.style.transform = '';
+
+          hero.row.addEventListener('transitionend', function handler(e) {
+            if (e.propertyName !== 'transform') return;
+            hero.row.classList.remove('flip-promoted');
+            hero.row.style.transition = '';
+            hero.row.removeEventListener('transitionend', handler);
+          });
+        }, HERO_HOLD_MS);
+
+        // Others: start sliding when the hero starts moving
+        others.forEach(m => {
+          setTimeout(() => {
+            m.row.style.transition = 'transform ' + SLIDE_DURATION + ' ' + SLIDE_EASING;
+            m.row.style.transform = '';
+
+            m.row.addEventListener('transitionend', function handler(e) {
+              if (e.propertyName !== 'transform') return;
+              m.row.style.transition = '';
+              m.row.removeEventListener('transitionend', handler);
+            });
+          }, HERO_HOLD_MS);
+        });
+      } else {
+        // No hero (all rows just shifted down/sideways) — everyone slides together
+        requestAnimationFrame(() => {
+          allMoved.forEach(m => {
+            m.row.style.transition = 'transform ' + SLIDE_DURATION + ' ' + SLIDE_EASING;
+            m.row.style.transform = '';
+
+            m.row.addEventListener('transitionend', function handler(e) {
+              if (e.propertyName !== 'transform') return;
+              m.row.style.transition = '';
+              m.row.removeEventListener('transitionend', handler);
+            });
+          });
+        });
+      }
+    }
+
+    // --- Build Row HTML ---
+    // prevHighlighted: Set of team IDs that currently have .top4.
+    // Rows that were highlighted AND should stay highlighted get .top4 immediately
+    // (no flash). Rows gaining or losing highlight are handled by applyHighlights().
+    function buildRowsHTML(standings, matches, prevHighlighted) {
+      const prevMap = {};
+      previousStandings.forEach(s => { prevMap[s.id] = s; });
+
+      return standings.map((s, i) => {
+        const team = TEAMS[s.id];
+        const isTop4 = i < 4 && teamHasPlayed(s.id, matches);
+        const wasHighlighted = prevHighlighted && prevHighlighted.has(s.id);
+        // Apply class immediately if: staying highlighted OR losing highlight (fade out)
+        // Only omit it for rows GAINING highlight (so they can fade in)
+        const applyNow = wasHighlighted;
+        const gdClass = s.gd > 0 ? 'positive' : s.gd < 0 ? 'negative' : 'zero';
+        const gdText = s.gd > 0 ? '+' + s.gd : s.gd;
+
+        const prev = prevMap[s.id] || {};
+        const ptsChanged = prev.pts !== undefined && prev.pts !== s.pts;
+
+        var logoStyle = '';
+        if (s.id === 'happyfield') logoStyle = ' style="height:56px;max-width:200px"';
+        else if (s.id === 'soulmate') logoStyle = ' style="height:56px;max-width:200px"';
+        else if (s.id === 'barrelone') logoStyle = ' style="height:46px"';
+        else if (s.id === 'brighter') logoStyle = ' style="height:64px;max-width:260px;filter:brightness(0)"';
+
+        return '<tr class="' + (applyNow ? 'top4' : '') + '" data-should-highlight="' + (isTop4 ? '1' : '0') + '" data-team="' + s.id + '">' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td><div class="team-cell">' +
+            '<img class="team-logo" src="' + team.logo + '" alt="' + team.name + '"' + logoStyle + '>' +
+          '</div></td>' +
+          '<td class="col-name"><span class="team-name">' + team.name + '</span></td>' +
+          '<td>' + s.w + '</td>' +
+          '<td>' + s.d + '</td>' +
+          '<td>' + s.l + '</td>' +
+          '<td class="col-gd ' + gdClass + '">' + gdText + '</td>' +
+          '<td class="col-pts' + (ptsChanged ? ' pts-changed' : '') + '">' + s.pts + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // --- Apply top4 highlights with fade transition ---
+    // Only fade rows whose highlight state is CHANGING.
+    // Rows that stay highlighted or stay unhighlighted are left alone.
+    function applyHighlights(tbody, prevHighlighted, delay) {
+      const ms = delay || 0;
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          tbody.querySelectorAll('tr[data-team]').forEach(row => {
+            const teamId = row.dataset.team;
+            const shouldHighlight = row.dataset.shouldHighlight === '1';
+            const wasHighlighted = prevHighlighted.has(teamId);
+
+            // Only touch rows where state is changing
+            if (shouldHighlight && !wasHighlighted) {
+              row.classList.add('top4'); // fade IN
+            } else if (!shouldHighlight && wasHighlighted) {
+              row.classList.remove('top4'); // fade OUT
+            }
+          });
+        });
+      }, ms);
+    }
+
+    // --- Leaderboard Rendering ---
+    function renderLeaderboard(matches) {
+      const standings = computeStandings(matches);
+      const tbody = document.getElementById('leaderboardBody');
+      const round = getCurrentRound(matches);
+      document.getElementById('roundLabel').textContent =
+        isRoundRobinComplete(matches) ? 'Round Robin Complete' : 'Round ' + round;
+
+      // Record which teams are currently highlighted BEFORE DOM update
+      const prevHighlighted = new Set();
+      tbody.querySelectorAll('tr.top4[data-team]').forEach(row => {
+        prevHighlighted.add(row.dataset.team);
+      });
+
+      const newHTML = buildRowsHTML(standings, matches, prevHighlighted);
+
+      // Use FLIP animation if we have previous standings
+      if (previousStandings.length > 0) {
+        flipAnimateRows(tbody, newHTML, standings);
+        // Fade only changed highlights after the FLIP settles
+        applyHighlights(tbody, prevHighlighted, 50);
+      } else {
+        tbody.innerHTML = newHTML;
+        // First render: apply all highlights (all are "new")
+        applyHighlights(tbody, prevHighlighted, 0);
+      }
+
+      previousStandings = standings.map(s => ({...s}));
+    }
+
+    // --- Fixtures Rendering (right column, full team names) ---
+    function renderFixtures(matches) {
+      const col = document.getElementById('fixturesColumn');
+      let html = '';
+      for (let round = 1; round <= 4; round++) {
+        const roundFixtures = FIXTURES.filter(f => f.round === round);
+        html += '<div class="round-group"><h3>Round ' + round + '</h3>';
+        roundFixtures.forEach(fix => {
+          const m = matches[fix.id];
+          const hasScore = m && m.homeScore !== undefined && m.awayScore !== undefined;
+          const scoreText = hasScore ? m.homeScore + ' - ' + m.awayScore : 'vs';
+          html += '<div class="fixture-card ' + (hasScore ? 'completed' : '') + '">' +
+            '<span class="team-abbr">' + TEAMS[fix.home].name + '</span>' +
+            '<span class="score">' + scoreText + '</span>' +
+            '<span class="team-abbr">' + TEAMS[fix.away].name + '</span>' +
+          '</div>';
+        });
+        html += '</div>';
+      }
+      col.innerHTML = html;
+    }
+
+    // --- Finals Bracket Rendering ---
+    function populateBracketTeam(elId, teamId, score) {
+      const el = document.getElementById(elId);
+      const logoEl = el.querySelector('.team-logo');
+      const nameEl = el.querySelector('.team-name');
+      const scoreEl = el.querySelector('.bracket-score');
+
+      if (!teamId || !TEAMS[teamId]) {
+        nameEl.textContent = 'TBD';
+        logoEl.style.display = 'none';
+        logoEl.src = '';
+        scoreEl.textContent = '-';
+        el.classList.remove('winner', 'loser');
+        return;
+      }
+      const team = TEAMS[teamId];
+      nameEl.textContent = team.name;
+      logoEl.src = team.logo;
+      logoEl.style.display = 'block';
+      scoreEl.textContent = score !== undefined ? score : '-';
+    }
+
+    function getSFWinner(sf) {
+      if (!sf || sf.homeScore === undefined || sf.awayScore === undefined) return null;
+      const hs = parseInt(sf.homeScore);
+      const as = parseInt(sf.awayScore);
+      if (isNaN(hs) || isNaN(as)) return null;
+      return hs > as ? sf.home : hs < as ? sf.away : null; // null on draw
+    }
+
+    function renderFinals(matches) {
+      const sf1 = matches.sf1 || {};
+      const sf2 = matches.sf2 || {};
+      const gf = matches.gf || {};
+
+      populateBracketTeam('sf1Home', sf1.home, sf1.homeScore);
+      populateBracketTeam('sf1Away', sf1.away, sf1.awayScore);
+      populateBracketTeam('sf2Home', sf2.home, sf2.homeScore);
+      populateBracketTeam('sf2Away', sf2.away, sf2.awayScore);
+
+      applyWinnerLoser('sf1Home', 'sf1Away', sf1.homeScore, sf1.awayScore);
+      applyWinnerLoser('sf2Home', 'sf2Away', sf2.homeScore, sf2.awayScore);
+
+      // Auto-populate GF from SF winners (client-side display)
+      const sf1Winner = getSFWinner(sf1);
+      const sf2Winner = getSFWinner(sf2);
+
+      // Use gf data from Firebase if available, otherwise auto-populate display
+      const gfHome = gf.home || sf1Winner;
+      const gfAway = gf.away || sf2Winner;
+      const gfHomeScore = gf.homeScore;
+      const gfAwayScore = gf.awayScore;
+
+      populateBracketTeam('gfHome', gfHome, gfHomeScore);
+      populateBracketTeam('gfAway', gfAway, gfAwayScore);
+      applyWinnerLoser('gfHome', 'gfAway', gfHomeScore, gfAwayScore);
+    }
+
+    function applyWinnerLoser(homeId, awayId, homeScore, awayScore) {
+      const homeEl = document.getElementById(homeId);
+      const awayEl = document.getElementById(awayId);
+      homeEl.classList.remove('winner', 'loser');
+      awayEl.classList.remove('winner', 'loser');
+
+      if (homeScore === undefined || awayScore === undefined) return;
+      const hs = parseInt(homeScore);
+      const as = parseInt(awayScore);
+      if (isNaN(hs) || isNaN(as)) return;
+
+      if (hs > as) {
+        homeEl.classList.add('winner');
+        awayEl.classList.add('loser');
+      } else if (as > hs) {
+        awayEl.classList.add('winner');
+        homeEl.classList.add('loser');
+      }
+    }
+
+    // --- Semi-Final Title Card ---
+    function showSFTitleCard(matches) {
+      if (sfTitleShown) return;
+      sfTitleShown = true;
+
+      const sf1 = matches.sf1 || {};
+      const sf2 = matches.sf2 || {};
+      const overlay = document.getElementById('sfTitleOverlay');
+      const matchups = document.getElementById('sfMatchups');
+
+      let html = '';
+      if (sf1.home && sf1.away && TEAMS[sf1.home] && TEAMS[sf1.away]) {
+        html += '<div class="sf-matchup">' +
+          '<img class="sf-matchup-logo" src="' + TEAMS[sf1.home].logo + '">' +
+          '<span class="sf-matchup-vs">VS</span>' +
+          '<img class="sf-matchup-logo" src="' + TEAMS[sf1.away].logo + '">' +
+        '</div>';
+      }
+      html += '<div class="sf-matchup-divider"></div>';
+      if (sf2.home && sf2.away && TEAMS[sf2.home] && TEAMS[sf2.away]) {
+        html += '<div class="sf-matchup">' +
+          '<img class="sf-matchup-logo" src="' + TEAMS[sf2.home].logo + '">' +
+          '<span class="sf-matchup-vs">VS</span>' +
+          '<img class="sf-matchup-logo" src="' + TEAMS[sf2.away].logo + '">' +
+        '</div>';
+      }
+      matchups.innerHTML = html;
+      overlay.classList.add('active');
+
+      // Auto-dismiss after 5 seconds
+      setTimeout(() => {
+        overlay.classList.remove('active');
+      }, 5000);
+    }
+
+    // --- Custom Final Ordering ---
+    // GF winner → GF loser → SF losers (by RR points/GD) → rest (by RR points/GD)
+    function computeFinalStandings(matches) {
+      const rrStandings = computeStandings(matches);
+      const gf = matches.gf || {};
+      const sf1 = matches.sf1 || {};
+      const sf2 = matches.sf2 || {};
+
+      const gfWinner = getSFWinner(gf);
+      const gfLoser = gf.home && gf.away
+        ? (gfWinner === gf.home ? gf.away : gf.home)
+        : null;
+
+      const sf1Winner = getSFWinner(sf1);
+      const sf2Winner = getSFWinner(sf2);
+      const sf1Loser = sf1.home && sf1.away
+        ? (sf1Winner === sf1.home ? sf1.away : sf1.home)
+        : null;
+      const sf2Loser = sf2.home && sf2.away
+        ? (sf2Winner === sf2.home ? sf2.away : sf2.home)
+        : null;
+
+      // Separate into tiers
+      const sfLosers = [sf1Loser, sf2Loser].filter(Boolean);
+      const finalists = [gfWinner, gfLoser, ...sfLosers].filter(Boolean);
+      const rest = rrStandings.filter(s => !finalists.includes(s.id));
+
+      // Sort SF losers by RR points/GD
+      const rrMap = {};
+      rrStandings.forEach((s, i) => { rrMap[s.id] = { ...s, rrRank: i }; });
+      sfLosers.sort((a, b) => {
+        const sa = rrMap[a] || { pts: 0, gd: 0, gf: 0 };
+        const sb = rrMap[b] || { pts: 0, gd: 0, gf: 0 };
+        if (sb.pts !== sa.pts) return sb.pts - sa.pts;
+        if (sb.gd !== sa.gd) return sb.gd - sa.gd;
+        return sb.gf - sa.gf;
+      });
+
+      // Build ordered list
+      const ordered = [];
+      if (gfWinner && rrMap[gfWinner]) ordered.push(rrMap[gfWinner]);
+      if (gfLoser && rrMap[gfLoser]) ordered.push(rrMap[gfLoser]);
+      sfLosers.forEach(id => { if (rrMap[id]) ordered.push(rrMap[id]); });
+      rest.forEach(s => ordered.push(s));
+
+      return ordered;
+    }
+
+    // --- Winner Celebration ---
+    function showWinner(matches) {
+      const gf = matches.gf;
+      if (!gf || gf.homeScore === undefined || gf.awayScore === undefined) return;
+
+      const hs = parseInt(gf.homeScore);
+      const as = parseInt(gf.awayScore);
+      if (isNaN(hs) || isNaN(as) || hs === as) return;
+
+      const winnerId = hs > as ? gf.home : gf.away;
+      const team = TEAMS[winnerId];
+      if (!team) return;
+
+      const overlay = document.getElementById('winnerOverlay');
+      const logo = document.getElementById('winnerLogo');
+      logo.src = team.logo;
+      overlay.classList.add('active');
+      document.getElementById('hostedBy').style.display = 'none';
+
+      // Final standings table with custom ordering (no PTS column)
+      const finalOrder = computeFinalStandings(matches);
+      let tableHtml = '<table><thead><tr><th>#</th><th>Team</th></tr></thead><tbody>';
+      finalOrder.forEach((s, i) => {
+        tableHtml += '<tr><td>' + (i + 1) + '</td><td>' + TEAMS[s.id].name + '</td></tr>';
+      });
+      tableHtml += '</tbody></table>';
+      document.getElementById('finalStandings').innerHTML = tableHtml;
+
+      launchConfetti();
+    }
+
+    function launchConfetti() {
+      const container = document.getElementById('confettiContainer');
+      container.innerHTML = '';
+      const colors = ['#98C5D3', '#F8C8D8', '#FDCF85', '#CDACCF', '#ffffff', '#ff6b6b', '#51cf66'];
+
+      function addWave() {
+        for (let i = 0; i < 30; i++) {
+          const el = document.createElement('div');
+          el.className = 'confetti';
+          el.style.left = Math.random() * 100 + '%';
+          el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+          el.style.width = (Math.random() * 8 + 5) + 'px';
+          el.style.height = (Math.random() * 8 + 5) + 'px';
+          el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+          el.style.animationDuration = (Math.random() * 3 + 2) + 's';
+          el.style.animationDelay = (Math.random() * 0.5) + 's';
+          container.appendChild(el);
+          setTimeout(() => el.remove(), 6000);
+        }
+      }
+
+      addWave();
+      window.confettiInterval = setInterval(addWave, 1500);
+    }
+
+    function stopConfetti() {
+      if (window.confettiInterval) {
+        clearInterval(window.confettiInterval);
+        window.confettiInterval = null;
+      }
+      document.getElementById('confettiContainer').innerHTML = '';
+    }
+
+    // --- Energy Particles for Finals: TURBO MODE ---
+    function startEnergyParticles() {
+      if (window.particleInterval) return;
+      const container = document.getElementById('energyParticles');
+      const sparkColors = ['rgba(253,207,133,0.9)', 'rgba(248,200,216,0.8)', 'rgba(255,255,255,0.7)',
+                           'rgba(253,150,50,0.7)', 'rgba(255,220,100,0.8)'];
+      const emberColors = ['rgba(253,100,50,0.6)', 'rgba(253,207,133,0.5)', 'rgba(248,200,216,0.5)',
+                           'rgba(205,172,207,0.5)'];
+      const boltColors = ['rgba(255,255,255,0.9)', 'rgba(253,207,133,0.8)', 'rgba(152,197,211,0.7)'];
+
+      function spawnSpark() {
+        const el = document.createElement('div');
+        el.className = 'energy-particle spark';
+        const size = Math.random() * 8 + 3;
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.backgroundColor = sparkColors[Math.floor(Math.random() * sparkColors.length)];
+        el.style.animationDuration = (Math.random() * 3 + 2) + 's';
+        el.style.boxShadow = '0 0 ' + (size * 2) + 'px ' + el.style.backgroundColor;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 6000);
+      }
+
+      function spawnEmber() {
+        const el = document.createElement('div');
+        el.className = 'energy-particle ember';
+        const size = Math.random() * 5 + 2;
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+        el.style.left = (Math.random() * 100) + '%';
+        el.style.backgroundColor = emberColors[Math.floor(Math.random() * emberColors.length)];
+        el.style.animationDuration = (Math.random() * 4 + 3) + 's';
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 8000);
+      }
+
+      function spawnBolt() {
+        const el = document.createElement('div');
+        el.className = 'energy-particle bolt';
+        el.style.width = (Math.random() * 40 + 20) + 'px';
+        el.style.height = '2px';
+        el.style.left = (Math.random() * 80 + 10) + '%';
+        el.style.backgroundColor = boltColors[Math.floor(Math.random() * boltColors.length)];
+        el.style.animationDuration = (Math.random() * 1.5 + 0.8) + 's';
+        el.style.boxShadow = '0 0 8px ' + el.style.backgroundColor;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }
+
+      // Big initial burst
+      for (let i = 0; i < 20; i++) spawnSpark();
+      for (let i = 0; i < 8; i++) spawnEmber();
+
+      // Continuous spawning
+      window.particleInterval = setInterval(() => {
+        for (let i = 0; i < 5; i++) spawnSpark();
+        for (let i = 0; i < 2; i++) spawnEmber();
+      }, 600);
+    }
+
+    function stopEnergyParticles() {
+      if (window.particleInterval) {
+        clearInterval(window.particleInterval);
+        window.particleInterval = null;
+      }
+      document.getElementById('energyParticles').innerHTML = '';
+    }
+
+    // --- View Switching ---
+    function switchView(phase) {
+      const rrView = document.getElementById('roundRobinView');
+      const finalsView = document.getElementById('finalsView');
+      const winnerOverlay = document.getElementById('winnerOverlay');
+      const hostedBy = document.getElementById('hostedBy');
+
+      stopConfetti();
+      stopEnergyParticles();
+      winnerOverlay.classList.remove('active');
+      hostedBy.style.display = 'flex';
+      document.body.classList.remove('finals-active');
+
+      if (phase === 'roundRobin') {
+        rrView.style.display = 'block';
+        finalsView.classList.remove('active');
+      } else if (phase === 'semiFinals') {
+        rrView.style.display = 'none';
+        finalsView.classList.add('active');
+        document.body.classList.add('finals-active');
+        document.getElementById('finalsTitle').textContent = 'Semi-Finals';
+        startEnergyParticles();
+        showSFTitleCard(currentMatches);
+      } else if (phase === 'grandFinal') {
+        rrView.style.display = 'none';
+        finalsView.classList.add('active');
+        document.body.classList.add('finals-active');
+        document.getElementById('finalsTitle').textContent = 'Grand Final';
+        startEnergyParticles();
+      } else if (phase === 'winner') {
+        rrView.style.display = 'none';
+        finalsView.classList.add('active');
+        document.body.classList.add('finals-active');
+        showWinner(currentMatches);
+      }
+    }
+
+    // --- Click to replay winner / go back ---
+    document.getElementById('winnerOverlay').addEventListener('click', () => {
+      const overlay = document.getElementById('winnerOverlay');
+      overlay.classList.remove('active');
+      stopConfetti();
+      stopEnergyParticles();
+      document.getElementById('hostedBy').style.display = 'flex';
+
+      // Show leaderboard with round robin standings
+      document.getElementById('roundRobinView').style.display = 'block';
+      document.getElementById('finalsView').classList.remove('active');
+      renderLeaderboard(currentMatches);
+      renderFixtures(currentMatches);
+    });
+
+    // Click anywhere on leaderboard view to re-show winner (if in winner phase)
+    document.getElementById('roundRobinView').addEventListener('click', () => {
+      if (currentPhase === 'winner') {
+        document.getElementById('roundRobinView').style.display = 'none';
+        document.getElementById('finalsView').classList.add('active');
+        showWinner(currentMatches);
+      }
+    });
+
+    // --- Firebase Listeners ---
+    matchesRef.on('value', (snapshot) => {
+      currentMatches = snapshot.val() || {};
+      renderLeaderboard(currentMatches);
+      renderFixtures(currentMatches);
+      if (currentPhase !== 'roundRobin') {
+        renderFinals(currentMatches);
+      }
+      if (currentPhase === 'winner') {
+        showWinner(currentMatches);
+      }
+    });
+
+    phaseRef.on('value', (snapshot) => {
+      currentPhase = snapshot.val() || 'roundRobin';
+      switchView(currentPhase);
+      if (currentPhase !== 'roundRobin') {
+        renderFinals(currentMatches);
+      }
+    });
+
+    // Initial render
+    renderLeaderboard({});
+    renderFixtures({});
+  </script>
+
+</body>
+</html>

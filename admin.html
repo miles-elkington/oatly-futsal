@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Joga BonitOAT — Admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Prevent zoom on input focus (iOS) */
+    input[type="number"] { font-size: 16px; }
+  </style>
+</head>
+<body class="admin-body">
+
+  <div class="bg-wrapper"></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- PIN Gate -->
+  <div class="pin-gate" id="pinGate">
+    <img src="assets/branding/oatly/LOGO A/Oatly_logo_A_sRGB_Black.png" alt="Oatly" style="height:60px; margin-bottom:20px;">
+    <h1>Admin Access</h1>
+    <input type="password" class="pin-input" id="pinInput" placeholder="PIN" inputmode="numeric">
+    <button class="match-submit" style="width:200px;" onclick="checkPin()">Enter</button>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-container" id="adminPanel">
+    <div class="admin-header">
+      <h1>Joga Bonit<span class="highlight">OAT</span> Scorer</h1>
+      <div class="phase-label" id="phaseLabel">Round Robin</div>
+    </div>
+
+    <!-- Round Robin Matches -->
+    <div id="roundRobinMatches"></div>
+
+    <!-- Finals Matches -->
+    <div id="finalsMatches" style="display:none;"></div>
+
+    <!-- Phase Controls -->
+    <div class="phase-controls">
+      <button class="phase-btn primary" id="btnStartFinals" onclick="startFinals()" disabled>
+        Start Finals
+      </button>
+      <button class="phase-btn" id="btnStartGF" onclick="startGrandFinal()" style="display:none;">
+        Grand Final
+      </button>
+      <button class="phase-btn" id="btnDeclareWinner" onclick="declareWinner()" style="display:none;">
+        Declare Winner
+      </button>
+      <button class="phase-btn" id="btnReset" onclick="confirmReset()">
+        Reset All
+      </button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <!-- App Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/firebase-config.js"></script>
+
+  <script>
+    // ==========================================
+    // Admin Logic
+    // ==========================================
+
+    const ADMIN_PIN = 'oatly2026';
+    let localMatches = {};
+    let localPhase = 'roundRobin';
+
+    // --- PIN Check ---
+    function checkPin() {
+      const pin = document.getElementById('pinInput').value;
+      // Also allow query param: ?pin=oatly2026
+      if (pin === ADMIN_PIN || new URLSearchParams(window.location.search).get('pin') === ADMIN_PIN) {
+        document.getElementById('pinGate').style.display = 'none';
+        document.getElementById('adminPanel').classList.add('active');
+      } else {
+        showToast('Incorrect PIN', true);
+      }
+    }
+
+    // Auto-check query param on load
+    if (new URLSearchParams(window.location.search).get('pin') === ADMIN_PIN) {
+      document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('pinGate').style.display = 'none';
+        document.getElementById('adminPanel').classList.add('active');
+      });
+    }
+
+    // Allow Enter key on PIN input
+    document.getElementById('pinInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkPin();
+    });
+
+    // --- Toast ---
+    function showToast(msg, isError) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast show' + (isError ? ' error' : '');
+      setTimeout(() => { toast.className = 'toast'; }, 2000);
+    }
+
+    // --- Render Round Robin Match Cards ---
+    function renderRRMatches() {
+      const container = document.getElementById('roundRobinMatches');
+      let html = '';
+      let currentRound = 0;
+
+      FIXTURES.forEach(fix => {
+        if (fix.round !== currentRound) {
+          if (currentRound > 0) html += '</div>';
+          currentRound = fix.round;
+          html += `<div class="round-section"><h2>Round ${fix.round}</h2>`;
+        }
+
+        const m = localMatches[fix.id] || {};
+        const hasScore = m.homeScore !== undefined && m.awayScore !== undefined;
+
+        html += `
+          <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-${fix.id}">
+            <div class="match-teams">
+              <span class="match-team-label">${TEAMS[fix.home].name}</span>
+              <span class="match-vs">vs</span>
+              <span class="match-team-label">${TEAMS[fix.away].name}</span>
+            </div>
+            <div class="match-scores">
+              <input type="number" class="score-input" id="home-${fix.id}"
+                     min="0" max="99" value="${hasScore ? m.homeScore : ''}"
+                     inputmode="numeric" pattern="[0-9]*">
+              <span class="score-dash">-</span>
+              <input type="number" class="score-input" id="away-${fix.id}"
+                     min="0" max="99" value="${hasScore ? m.awayScore : ''}"
+                     inputmode="numeric" pattern="[0-9]*">
+            </div>
+            <button class="match-submit" onclick="submitScore('${fix.id}', '${fix.home}', '${fix.away}')">
+              ${hasScore ? 'Update Score' : 'Submit Score'}
+            </button>
+          </div>
+        `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    // --- Submit Score ---
+    function submitScore(matchId, homeId, awayId) {
+      const homeScore = document.getElementById(`home-${matchId}`).value;
+      const awayScore = document.getElementById(`away-${matchId}`).value;
+
+      if (homeScore === '' || awayScore === '') {
+        showToast('Enter both scores', true);
+        return;
+      }
+
+      const update = {
+        home: homeId,
+        away: awayId,
+        homeScore: parseInt(homeScore),
+        awayScore: parseInt(awayScore)
+      };
+
+      matchesRef.child(matchId).set(update)
+        .then(() => showToast('Score saved!'))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- Start Finals ---
+    function startFinals() {
+      if (!isRoundRobinComplete(localMatches)) {
+        showToast('Complete all round robin matches first', true);
+        return;
+      }
+
+      const standings = computeStandings(localMatches);
+      const top4 = getTop4(standings);
+
+      // SF1: 1st vs 4th, SF2: 2nd vs 3rd
+      const updates = {
+        sf1: { home: top4[0], away: top4[3] },
+        sf2: { home: top4[1], away: top4[2] }
+      };
+
+      matchesRef.update(updates)
+        .then(() => phaseRef.set('semiFinals'))
+        .then(() => showToast('Finals started!'))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- Start Grand Final ---
+    function startGrandFinal() {
+      const sf1 = localMatches.sf1 || {};
+      const sf2 = localMatches.sf2 || {};
+
+      if (sf1.homeScore === undefined || sf1.awayScore === undefined ||
+          sf2.homeScore === undefined || sf2.awayScore === undefined) {
+        showToast('Complete both semi-finals first', true);
+        return;
+      }
+
+      const sf1Winner = parseInt(sf1.homeScore) > parseInt(sf1.awayScore) ? sf1.home : sf1.away;
+      const sf2Winner = parseInt(sf2.homeScore) > parseInt(sf2.awayScore) ? sf2.home : sf2.away;
+
+      matchesRef.child('gf').set({ home: sf1Winner, away: sf2Winner })
+        .then(() => phaseRef.set('grandFinal'))
+        .then(() => showToast('Grand Final set!'))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- Declare Winner ---
+    function declareWinner() {
+      const gf = localMatches.gf || {};
+      if (gf.homeScore === undefined || gf.awayScore === undefined) {
+        showToast('Enter grand final score first', true);
+        return;
+      }
+      if (parseInt(gf.homeScore) === parseInt(gf.awayScore)) {
+        showToast('Grand final cannot be a draw!', true);
+        return;
+      }
+
+      phaseRef.set('winner')
+        .then(() => showToast('Champion declared!'))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- Reset ---
+    function confirmReset() {
+      if (confirm('Reset ALL scores and return to Round Robin? This cannot be undone.')) {
+        db.ref().set({ matches: {}, phase: 'roundRobin' })
+          .then(() => showToast('Everything reset'))
+          .catch(err => showToast('Error: ' + err.message, true));
+      }
+    }
+
+    // --- Render Finals Match Cards ---
+    function renderFinalsMatches() {
+      const container = document.getElementById('finalsMatches');
+      let html = '';
+
+      // Semi-Finals
+      ['sf1', 'sf2'].forEach((id, i) => {
+        const m = localMatches[id] || {};
+        if (!m.home) return;
+        const hasScore = m.homeScore !== undefined && m.awayScore !== undefined;
+        html += `
+          <div class="round-section"><h2>Semi-Final ${i + 1}</h2>
+            <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-${id}">
+              <div class="match-teams">
+                <span class="match-team-label">${TEAMS[m.home]?.name || 'TBD'}</span>
+                <span class="match-vs">vs</span>
+                <span class="match-team-label">${TEAMS[m.away]?.name || 'TBD'}</span>
+              </div>
+              <div class="match-scores">
+                <input type="number" class="score-input" id="home-${id}"
+                       min="0" max="99" value="${hasScore ? m.homeScore : ''}"
+                       inputmode="numeric" pattern="[0-9]*">
+                <span class="score-dash">-</span>
+                <input type="number" class="score-input" id="away-${id}"
+                       min="0" max="99" value="${hasScore ? m.awayScore : ''}"
+                       inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <button class="match-submit" onclick="submitScore('${id}', '${m.home}', '${m.away}')">
+                ${hasScore ? 'Update Score' : 'Submit Score'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      // Grand Final
+      const gf = localMatches.gf || {};
+      if (gf.home) {
+        const hasScore = gf.homeScore !== undefined && gf.awayScore !== undefined;
+        html += `
+          <div class="round-section"><h2>Grand Final</h2>
+            <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-gf">
+              <div class="match-teams">
+                <span class="match-team-label">${TEAMS[gf.home]?.name || 'TBD'}</span>
+                <span class="match-vs">vs</span>
+                <span class="match-team-label">${TEAMS[gf.away]?.name || 'TBD'}</span>
+              </div>
+              <div class="match-scores">
+                <input type="number" class="score-input" id="home-gf"
+                       min="0" max="99" value="${hasScore ? gf.homeScore : ''}"
+                       inputmode="numeric" pattern="[0-9]*">
+                <span class="score-dash">-</span>
+                <input type="number" class="score-input" id="away-gf"
+                       min="0" max="99" value="${hasScore ? gf.awayScore : ''}"
+                       inputmode="numeric" pattern="[0-9]*">
+              </div>
+              <button class="match-submit" onclick="submitScore('gf', '${gf.home}', '${gf.away}')">
+                ${hasScore ? 'Update Score' : 'Submit Score'}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // --- Update UI based on phase ---
+    function updatePhaseUI(phase) {
+      const phaseLabel = document.getElementById('phaseLabel');
+      const btnStartFinals = document.getElementById('btnStartFinals');
+      const btnStartGF = document.getElementById('btnStartGF');
+      const btnDeclareWinner = document.getElementById('btnDeclareWinner');
+      const rrMatches = document.getElementById('roundRobinMatches');
+      const finalsMatches = document.getElementById('finalsMatches');
+
+      // Reset visibility
+      btnStartFinals.style.display = 'none';
+      btnStartGF.style.display = 'none';
+      btnDeclareWinner.style.display = 'none';
+
+      if (phase === 'roundRobin') {
+        phaseLabel.textContent = 'Round Robin';
+        rrMatches.style.display = 'block';
+        finalsMatches.style.display = 'none';
+        btnStartFinals.style.display = 'block';
+        btnStartFinals.disabled = !isRoundRobinComplete(localMatches);
+      } else if (phase === 'semiFinals') {
+        phaseLabel.textContent = 'Semi-Finals';
+        rrMatches.style.display = 'none';
+        finalsMatches.style.display = 'block';
+        btnStartGF.style.display = 'block';
+        renderFinalsMatches();
+      } else if (phase === 'grandFinal') {
+        phaseLabel.textContent = 'Grand Final';
+        rrMatches.style.display = 'none';
+        finalsMatches.style.display = 'block';
+        btnDeclareWinner.style.display = 'block';
+        renderFinalsMatches();
+      } else if (phase === 'winner') {
+        phaseLabel.textContent = 'Champion Declared!';
+        rrMatches.style.display = 'none';
+        finalsMatches.style.display = 'block';
+        renderFinalsMatches();
+      }
+    }
+
+    // --- Firebase Listeners ---
+    matchesRef.on('value', (snapshot) => {
+      localMatches = snapshot.val() || {};
+
+      if (localPhase === 'roundRobin') {
+        renderRRMatches();
+        document.getElementById('btnStartFinals').disabled = !isRoundRobinComplete(localMatches);
+      } else {
+        renderFinalsMatches();
+      }
+    });
+
+    phaseRef.on('value', (snapshot) => {
+      localPhase = snapshot.val() || 'roundRobin';
+      updatePhaseUI(localPhase);
+    });
+
+    // Initial render
+    renderRRMatches();
+  </script>
+
+</body>
+</html>

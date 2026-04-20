@@ -1,0 +1,610 @@
+/* ============================================
+   Oatly Joga BonitOAT — Futsal Competition
+   TV-OPTIMIZED (1920x1080)
+   ============================================ */
+
+@font-face {
+  font-family: 'GirdoBlackPro';
+  src: url('../assets/branding/oatly/Fonts/GirdoBlackPro-Regular.otf') format('opentype');
+}
+@font-face {
+  font-family: 'JohnModernPro';
+  src: url('../assets/branding/oatly/Fonts/JohnModernPro-Regular.otf') format('opentype');
+  font-weight: normal;
+}
+@font-face {
+  font-family: 'JohnModernPro';
+  src: url('../assets/branding/oatly/Fonts/JohnModernPro-Glossy.otf') format('opentype');
+  font-weight: bold;
+}
+
+:root {
+  --oatly-blue: #98C5D3;
+  --oatly-blue-deep: #6AABBF;
+  --oatly-blue-dark: #3D7A8C;
+  --oatly-pink: #F8C8D8;
+  --oatly-yellow: #FDCF85;
+  --oatly-lavender: #CDACCF;
+  --oatly-grey: #C6C6C6;
+  --oatly-black: #1a1a1a;
+  --oatly-white: #ffffff;
+  --card-bg: rgba(255, 255, 255, 0.32);
+  --row-hover: rgba(255, 255, 255, 0.45);
+  --text-primary: #1a1a1a;
+  --text-secondary: #3D5A63;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: 'JohnModernPro', 'Helvetica Neue', Arial, sans-serif;
+  color: var(--text-primary); min-height: 100vh; overflow: hidden;
+}
+h1, h2, h3, h4 {
+  font-family: 'GirdoBlackPro', 'Impact', sans-serif;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+
+/* --- Background: blue + doodle texture --- */
+.bg-wrapper {
+  position: fixed; inset: 0; z-index: -1;
+  background: var(--oatly-blue);
+}
+.bg-wrapper::before {
+  content: ''; position: absolute; inset: 0;
+  background: url('../assets/branding/oatly/BG-Logo-masked.png') center/cover no-repeat;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+}
+.bg-wrapper::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, rgba(152,197,211,0.35) 0%, transparent 60%);
+}
+
+/* === HEADER === */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 30px; position: relative; z-index: 10; height: 70px;
+}
+.header-left { display: flex; align-items: center; gap: 16px; }
+.oatly-logo { height: 46px; }
+.site-title { font-size: 2.2rem; color: var(--oatly-black); line-height: 1; }
+.site-title .highlight { color: var(--oatly-white); }
+
+.header-sponsors {
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary);
+}
+.header-sponsors span { opacity: 0.7; }
+.header-sponsors .sponsor-logo { height: 36px; opacity: 0.85; }
+.sponsor-logo.invert-dark { filter: brightness(0); opacity: 0.7; }
+
+/* === ROUND ROBIN LAYOUT: leaderboard LEFT, draw RIGHT === */
+.round-robin-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+  padding: 0 28px;
+  height: calc(100vh - 110px);
+  align-items: start;
+}
+
+/* --- Round Indicator --- */
+.round-indicator { text-align: center; padding: 2px 0 6px; }
+.round-indicator h2 {
+  font-size: 2.2rem; color: var(--oatly-black); letter-spacing: 0.12em;
+}
+
+/* === LEADERBOARD TABLE (left, TV-sized) === */
+.leaderboard-container {
+  display: flex; flex-direction: column; height: 100%;
+}
+.leaderboard-table {
+  width: 100%; border-collapse: separate; border-spacing: 0 5px;
+  font-size: 1.4rem;
+}
+.leaderboard-table thead th {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.85rem;
+  text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--text-secondary); padding: 6px 12px; text-align: center;
+  border-bottom: 2px solid rgba(0,0,0,0.08);
+}
+.leaderboard-table thead th.col-team { text-align: left; }
+
+/* --- Row sizing: FIXED height, logos contained within --- */
+.leaderboard-table tbody tr {
+  background: var(--card-bg); backdrop-filter: blur(4px);
+  height: calc((100vh - 220px) / 8.8);
+  will-change: transform;
+  transition: background 0.6s ease;
+}
+
+/* --- Top 4 highlight: fades in/out smoothly --- */
+/* All cells have border infrastructure for consistent sizing */
+.leaderboard-table tbody tr td {
+  border-top: 2px solid transparent;
+  border-bottom: 2px solid transparent;
+  transition: border-color 0.6s ease;
+}
+.leaderboard-table tbody tr td:first-child {
+  border-left: 2px solid transparent;
+  border-radius: 14px 0 0 14px;
+}
+.leaderboard-table tbody tr td:last-child {
+  border-right: 2px solid transparent;
+  border-radius: 0 14px 14px 0;
+}
+
+/* Top4 highlight: only when .top4 class is present (applied only after scores exist) */
+.leaderboard-table tbody tr.top4 {
+  background: rgba(255,255,255,0.52);
+}
+.leaderboard-table tbody tr.top4 td {
+  border-top-color: rgba(255,255,255,0.85);
+  border-bottom-color: rgba(255,255,255,0.85);
+}
+.leaderboard-table tbody tr.top4 td:first-child {
+  border-left-color: rgba(255,255,255,0.85);
+}
+.leaderboard-table tbody tr.top4 td:last-child {
+  border-right-color: rgba(255,255,255,0.85);
+}
+
+.leaderboard-table tbody td {
+  padding: 8px 10px; text-align: center; vertical-align: middle;
+}
+/* Rank */
+.leaderboard-table tbody td:first-child {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2rem;
+  width: 50px; color: var(--oatly-blue-dark);
+}
+.leaderboard-table tbody tr.top4 td:first-child { color: var(--oatly-black); }
+
+/* Logo cell */
+.team-cell {
+  display: flex; align-items: center; justify-content: center;
+}
+.team-logo {
+  height: 56px; width: auto; max-width: 160px; object-fit: contain;
+}
+/* Team name column (separate from logo) */
+.col-name { text-align: left !important; padding-left: 0 !important; }
+.team-name {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 1.7rem;
+  white-space: nowrap; text-align: left;
+}
+
+/* GD column */
+.col-gd { font-family: 'GirdoBlackPro', sans-serif; font-size: 1.4rem; }
+.col-gd.positive { color: #2d8a56; }
+.col-gd.negative { color: #c0392b; }
+.col-gd.zero { color: var(--text-secondary); }
+
+/* PTS column — BIG, glowing */
+.col-pts {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2.6rem;
+  color: var(--oatly-black); min-width: 70px;
+  text-shadow: 0 0 20px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.08);
+  animation: pulseGlow 3s ease-in-out infinite;
+}
+@keyframes pulseGlow {
+  0%, 100% { text-shadow: 0 0 10px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.08); }
+  50% { text-shadow: 0 0 30px rgba(253,207,133,0.25), 0 0 60px rgba(253,207,133,0.1), 0 2px 4px rgba(0,0,0,0.08); }
+}
+
+/* Points pop when changed */
+.pts-changed {
+  animation: ptsPop 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+@keyframes ptsPop {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.25); text-shadow: 0 0 30px rgba(253,207,133,0.5); }
+  100% { transform: scale(1); }
+}
+
+/* === FLIP ANIMATION for row reorder === */
+/* Transitions are set dynamically in JS for staged animation */
+.leaderboard-table tbody tr.flip-promoted {
+  z-index: 10;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+}
+
+/* === FIXTURES/DRAW (right column) === */
+.fixtures-column {
+  display: flex; flex-direction: column; gap: 4px;
+  height: 100%;
+  /* Offset to align with leaderboard first row (after thead) */
+  padding-top: 38px;
+}
+.round-group { margin-bottom: 4px; }
+.round-group h3 {
+  font-size: 0.9rem; color: var(--oatly-blue-dark);
+  letter-spacing: 0.12em; margin-bottom: 4px; text-align: center;
+}
+.fixture-card {
+  background: var(--card-bg); backdrop-filter: blur(4px);
+  border-radius: 8px; padding: 7px 12px; margin-bottom: 3px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.92rem;
+}
+.fixture-card.completed {
+  border-left: 3px solid var(--oatly-white);
+  background: rgba(255,255,255,0.45);
+}
+.fixture-card .team-abbr {
+  flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.82rem; font-family: 'GirdoBlackPro', sans-serif;
+}
+.fixture-card .team-abbr:last-of-type { text-align: right; }
+.fixture-card .score {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 1rem;
+  padding: 0 8px; min-width: 50px; text-align: center; color: var(--oatly-black);
+}
+
+/* === HOSTED BY (bottom-right corner) === */
+.hosted-by {
+  position: fixed; bottom: 10px; right: 24px; z-index: 10;
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.65rem;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary);
+}
+.hosted-by .host-logo { height: 50px; }
+.hosted-by span { opacity: 0.6; }
+
+/* ========================================
+   FINALS BRACKET — FULL POWER LEVEL 9000
+   ======================================== */
+.finals-container {
+  padding: 20px 30px; display: none;
+  height: calc(100vh - 90px);
+  position: relative; overflow: hidden;
+}
+/* When finals is active, swap bg-wrapper to Oatly logo BG (no "The Original" text) */
+body.finals-active .bg-wrapper::before {
+  background: url('../assets/branding/oatly/BG-Logo-1920x1200-16x10-notext.jpg') center/cover no-repeat;
+  opacity: 0.18;
+  mix-blend-mode: normal;
+}
+.finals-container.active {
+  display: flex; flex-direction: column; align-items: center;
+  animation: battleStart 0.6s ease-out;
+}
+@keyframes battleStart {
+  0% { opacity: 0; transform: scale(1.05); }
+  50% { opacity: 1; transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+.finals-title {
+  text-align: center; font-size: 3.2rem; color: var(--oatly-black);
+  margin-bottom: 12px; position: relative; z-index: 5;
+  text-shadow: 0 0 30px rgba(255,255,255,0.3);
+  animation: titleFlicker 3s ease-in-out infinite;
+}
+@keyframes titleFlicker {
+  0%, 100% { text-shadow: 0 0 30px rgba(255,255,255,0.3); }
+  50% { text-shadow: 0 0 50px rgba(253,207,133,0.5), 0 0 80px rgba(248,200,216,0.3); }
+}
+
+/* Speed lines, laser beams, flames: hidden */
+.speed-lines, .laser-beams, .flame-layer, .flame-layer-top { display: none; }
+
+/* --- ENERGY PARTICLES (floating sparks — TURBO) --- */
+.energy-particles {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden;
+}
+.energy-particle {
+  position: absolute; border-radius: 50%;
+  filter: blur(0.5px);
+}
+.energy-particle.spark {
+  animation: sparkRise linear infinite;
+}
+.energy-particle.ember {
+  animation: emberFloat linear infinite;
+}
+.energy-particle.bolt {
+  border-radius: 2px;
+  animation: boltStreak linear infinite;
+  filter: blur(0px);
+}
+@keyframes sparkRise {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  8% { opacity: 1; transform: translateY(85vh) scale(1.2); }
+  50% { opacity: 0.9; }
+  100% { transform: translateY(-10vh) scale(0.2); opacity: 0; }
+}
+@keyframes emberFloat {
+  0% { transform: translate(0, 100vh) scale(0.5); opacity: 0; }
+  10% { opacity: 0.8; }
+  50% { transform: translate(80px, 40vh) scale(1); opacity: 1; }
+  100% { transform: translate(-40px, -20vh) scale(0.3); opacity: 0; }
+}
+@keyframes boltStreak {
+  0% { transform: translateX(-100px) translateY(50vh) rotate(45deg) scaleX(0); opacity: 0; }
+  10% { opacity: 1; transform: translateX(0) translateY(45vh) rotate(45deg) scaleX(1); }
+  30% { opacity: 0.6; }
+  50% { transform: translateX(200px) translateY(30vh) rotate(45deg) scaleX(0.5); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* Screen shake, explosion flash: removed (too busy) */
+.explosion-flash { display: none; }
+
+/* --- MATCH BOXES: battle-ready --- */
+.bracket-match {
+  position: relative; z-index: 2;
+  background: rgba(255,255,255,0.35); backdrop-filter: blur(8px);
+  border-radius: 16px; padding: 28px;
+  border: 2px solid rgba(255,255,255,0.5);
+  transition: box-shadow 0.4s, border-color 0.4s;
+}
+
+/* Match boxes: clean style, no aura */
+.bracket-match.active {
+  border-color: rgba(255,255,255,0.85);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+}
+
+/* Grand Final: slightly more prominent */
+.bracket-match.grand-final {
+  padding: 36px;
+  background: rgba(255,255,255,0.5);
+  border: 3px solid rgba(255,255,255,0.95);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+}
+
+/* SF1 left, GF center, SF2 right */
+.bracket {
+  display: grid; grid-template-columns: 1fr 1.5fr 1fr;
+  gap: 20px; align-items: center; flex: 1; width: 100%;
+  position: relative; z-index: 2;
+}
+
+.bracket-match-label {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 1rem;
+  letter-spacing: 0.15em; color: var(--oatly-blue-dark);
+  text-align: center; margin-bottom: 18px;
+}
+.bracket-match.grand-final .bracket-match-label {
+  color: var(--oatly-black); font-size: 1.3rem;
+}
+.bracket-team {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 0;
+}
+.bracket-team + .bracket-team { border-top: 1px solid rgba(0,0,0,0.08); }
+.bracket-team-info { display: flex; align-items: center; gap: 16px; }
+.bracket-team-info .team-logo { height: 50px; max-width: 130px; }
+.bracket-team-info .team-name { font-size: 1.1rem; }
+.grand-final .bracket-team-info .team-logo { height: 72px; max-width: 200px; }
+.grand-final .bracket-team-info .team-name { font-size: 1.5rem; }
+.bracket-score {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2.4rem;
+  min-width: 44px; text-align: center; color: var(--oatly-black);
+}
+.grand-final .bracket-score { font-size: 3.2rem; }
+.bracket-team.winner .team-name {
+  color: var(--oatly-black); text-decoration: underline; text-underline-offset: 4px;
+}
+.bracket-team.loser { opacity: 0.3; }
+
+/* --- VS text: subtle breathing pulse --- */
+.bracket-vs {
+  text-align: center; font-family: 'GirdoBlackPro', sans-serif;
+  font-size: 2.4rem; padding: 6px 0; position: relative;
+  color: var(--oatly-black);
+  animation: vsBreathe 2.5s ease-in-out infinite;
+  text-shadow: 0 0 8px rgba(255,255,255,0.3);
+}
+.grand-final .bracket-vs {
+  font-size: 3.2rem;
+  animation: vsBreathe 2.2s ease-in-out infinite;
+  text-shadow: 0 0 12px rgba(255,255,255,0.4);
+}
+@keyframes vsBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+    text-shadow: 0 0 8px rgba(255,255,255,0.3);
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+    text-shadow: 0 0 16px rgba(255,255,255,0.5), 0 0 30px rgba(253,207,133,0.2);
+  }
+}
+
+/* === SEMI-FINAL TITLE CARD === */
+.sf-title-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  background: rgba(152,197,211,0.97); backdrop-filter: blur(12px);
+}
+.sf-title-overlay.active { display: flex; animation: fadeIn 0.3s ease-out; }
+.sf-title-content {
+  text-align: center; animation: scaleIn 0.5s cubic-bezier(0.22,1,0.36,1);
+}
+.sf-title-content h1 {
+  font-size: 4.5rem; color: var(--oatly-black);
+  margin-bottom: 50px; text-shadow: 0 2px 20px rgba(0,0,0,0.08);
+}
+.sf-matchups {
+  display: flex; gap: 70px; justify-content: center; align-items: center;
+}
+.sf-matchup { display: flex; align-items: center; gap: 28px; }
+.sf-matchup-logo { height: 90px; max-width: 180px; object-fit: contain; }
+.sf-matchup-vs {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2.4rem;
+  color: var(--oatly-blue-dark);
+}
+.sf-matchup-divider { width: 2px; height: 110px; background: rgba(0,0,0,0.1); }
+
+/* === WINNER CELEBRATION === */
+.winner-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: center; justify-content: center;
+  flex-direction: column;
+  background: rgba(152,197,211,0.97); backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+.winner-overlay.active { display: flex; animation: fadeIn 0.5s ease-out; }
+.winner-content {
+  text-align: center; flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  animation: scaleIn 0.6s cubic-bezier(0.22,1,0.36,1);
+}
+.winner-content h1 {
+  font-size: 4rem; color: var(--oatly-white);
+  margin-bottom: 16px; text-shadow: 0 2px 20px rgba(0,0,0,0.12);
+}
+.winner-logo {
+  width: auto; height: 220px; max-width: 450px; object-fit: contain; margin: 10px auto;
+}
+.winner-thanks {
+  font-family: 'GirdoBlackPro', sans-serif;
+  font-size: 2rem; color: var(--oatly-black); margin-top: 20px; opacity: 0.75;
+}
+
+/* Final standings table (no PTS column) */
+.final-standings { margin: 16px auto 0; max-width: 400px; }
+.final-standings table {
+  width: 100%; border-collapse: separate; border-spacing: 0 3px; font-size: 1rem;
+}
+.final-standings th {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.65rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-secondary); padding: 4px 10px; text-align: left;
+}
+.final-standings td {
+  padding: 6px 10px; background: rgba(255,255,255,0.22); border-radius: 4px;
+  font-size: 1.05rem;
+}
+.final-standings td:first-child {
+  font-family: 'GirdoBlackPro', sans-serif; width: 36px; text-align: center;
+}
+
+/* Winner footer */
+.winner-footer {
+  padding: 14px 40px; display: flex; align-items: center;
+  justify-content: center; gap: 20px; width: 100%;
+}
+.winner-footer span {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text-secondary); opacity: 0.6;
+}
+.winner-footer .sponsor-logo { height: 40px; opacity: 0.75; }
+.winner-footer .host-logo { height: 50px; }
+
+/* Confetti */
+.confetti-container {
+  position: fixed; inset: 0; pointer-events: none; z-index: 101; overflow: hidden;
+}
+.confetti {
+  position: absolute; top: -20px;
+  animation: confettiFall linear infinite;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+}
+
+/* === ANIMATIONS === */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+.view-transition { animation: fadeInUp 0.6s ease-out; }
+
+/* ========================================
+   ADMIN PAGE STYLES
+   ======================================== */
+body.admin-body { overflow: auto; }
+
+.pin-gate {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 100vh; padding: 40px 20px;
+}
+.pin-gate h1 { font-size: 1.8rem; color: var(--oatly-black); margin-bottom: 20px; }
+.pin-input {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 1.5rem; text-align: center;
+  padding: 14px 24px; border: 2px solid var(--oatly-white); border-radius: 12px;
+  background: rgba(255,255,255,0.4); color: var(--oatly-black);
+  width: 200px; margin-bottom: 16px;
+}
+.pin-input:focus { outline: none; border-color: var(--oatly-black); }
+
+.admin-container { display: none; max-width: 600px; margin: 0 auto; padding: 20px; padding-bottom: 100px; }
+.admin-container.active { display: block; }
+.admin-header { text-align: center; padding: 16px 0; }
+.admin-header h1 { font-size: 1.5rem; color: var(--oatly-black); }
+.admin-header .phase-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+.admin-header .highlight { color: var(--oatly-white); }
+
+.round-section { margin-bottom: 24px; }
+.round-section h2 {
+  font-size: 1rem; color: var(--oatly-blue-dark); letter-spacing: 0.1em;
+  margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+.match-card {
+  background: rgba(255,255,255,0.4); backdrop-filter: blur(4px); border-radius: 12px;
+  padding: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.5);
+}
+.match-card.submitted { border-color: var(--oatly-white); background: rgba(255,255,255,0.55); }
+.match-teams { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.match-team-label { font-family: 'GirdoBlackPro', sans-serif; font-size: 0.9rem; flex: 1; text-align: center; }
+.match-vs { font-size: 0.75rem; color: var(--text-secondary); opacity: 0.6; }
+.match-scores { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.score-input {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2rem; text-align: center;
+  width: 70px; height: 60px; border: 2px solid rgba(0,0,0,0.15); border-radius: 10px;
+  background: rgba(255,255,255,0.6); color: var(--oatly-black);
+  -webkit-appearance: none; -moz-appearance: textfield;
+}
+.score-input:focus { outline: none; border-color: var(--oatly-black); }
+.score-dash { font-family: 'GirdoBlackPro', sans-serif; font-size: 1.5rem; color: var(--text-secondary); }
+.match-submit {
+  display: block; width: 100%; margin-top: 10px; padding: 12px;
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.9rem;
+  text-transform: uppercase; letter-spacing: 0.1em; border: none; border-radius: 8px;
+  background: var(--oatly-black); color: var(--oatly-white);
+  cursor: pointer; transition: background 0.2s, transform 0.1s;
+}
+.match-submit:active { transform: scale(0.97); }
+.match-submit:disabled { background: var(--oatly-grey); opacity: 0.4; cursor: not-allowed; }
+
+.phase-controls {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(130,180,195,0.95); backdrop-filter: blur(10px);
+  padding: 12px 20px; display: flex; gap: 10px; z-index: 50;
+  border-top: 1px solid rgba(255,255,255,0.3);
+}
+.phase-btn {
+  flex: 1; padding: 14px 10px; font-family: 'GirdoBlackPro', sans-serif;
+  font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+  border: 2px solid var(--oatly-black); border-radius: 10px;
+  background: transparent; color: var(--oatly-black); cursor: pointer;
+}
+.phase-btn:active { transform: scale(0.96); }
+.phase-btn.primary { background: var(--oatly-black); color: var(--oatly-white); }
+.phase-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.toast {
+  position: fixed; top: 20px; left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--oatly-black); color: var(--oatly-white);
+  font-family: 'GirdoBlackPro', sans-serif; padding: 12px 24px;
+  border-radius: 10px; font-size: 0.85rem; z-index: 200;
+  transition: transform 0.3s cubic-bezier(0.22,1,0.36,1); pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { background: #c0392b; color: white; }
+
+@media (max-width: 768px) {
+  body { overflow: auto; }
+  .site-header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; height: auto; }
+  .site-title { font-size: 1.3rem; }
+  .round-robin-layout { grid-template-columns: 1fr; height: auto; }
+  .fixtures-column { display: none; }
+}
