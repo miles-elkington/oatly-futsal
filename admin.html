@@ -235,9 +235,22 @@
     // --- End the live game: score becomes final ---
     function endGame(matchId) {
       const m = localMatches[matchId] || {};
-      if (!confirm(`End game at ${m.homeScore || 0}-${m.awayScore || 0}?`)) return;
+      const hs = m.homeScore || 0, as = m.awayScore || 0;
+      const isGF = matchId === 'gf';
+
+      if (isGF && hs === as) {
+        showToast('Grand final cannot end in a draw!', true);
+        return;
+      }
+      const msg = isGF
+        ? `End the grand final at ${hs}-${as} and crown ${TEAMS[hs > as ? m.home : m.away]?.name} champions?`
+        : `End game at ${hs}-${as}?`;
+      if (!confirm(msg)) return;
+
       matchesRef.child(`${matchId}/live`).remove()
-        .then(() => showToast('Full time!'))
+        // Ending the grand final goes straight to the champions screen
+        .then(() => isGF ? phaseRef.set('winner') : null)
+        .then(() => showToast(isGF ? 'Champions crowned!' : 'Full time!'))
         .catch(err => showToast('Error: ' + err.message, true));
     }
 
