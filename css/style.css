@@ -32,6 +32,7 @@
   --row-hover: rgba(255, 255, 255, 0.45);
   --text-primary: #1a1a1a;
   --text-secondary: #3D5A63;
+  --live-red: #E0393E;
 }
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -94,6 +95,38 @@ h1, h2, h3, h4 {
 .round-indicator { text-align: center; padding: 2px 0 6px; }
 .round-indicator h2 {
   font-size: 2.2rem; color: var(--oatly-black); letter-spacing: 0.12em;
+}
+
+/* --- Live scoreboard (TV) --- */
+.live-banner { display: none; padding: 4px 0 8px; }
+.live-banner.active { display: block; animation: fadeInUp 0.5s cubic-bezier(0.22,1,0.36,1); }
+.live-tag {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 1rem; text-transform: uppercase;
+  letter-spacing: 0.16em; color: var(--live-red); margin-bottom: 6px;
+}
+.live-match {
+  display: inline-grid; grid-template-columns: 560px auto 560px; align-items: center; gap: 28px;
+  background: rgba(255,255,255,0.7); backdrop-filter: blur(6px);
+  border: 2px solid var(--live-red); border-radius: 18px; padding: 10px 32px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+.live-team {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2rem; color: var(--oatly-black);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.live-team.home { text-align: right; }
+.live-team.away { text-align: left; }
+.live-score {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 3.4rem; line-height: 1;
+  color: var(--oatly-black); display: flex; align-items: center; gap: 18px;
+}
+.live-score > span { display: inline-block; min-width: 1ch; text-align: center; }
+.live-dash { color: var(--text-secondary); font-size: 2.4rem; }
+.goal-pop { animation: goalPop 0.9s cubic-bezier(0.22,1,0.36,1); }
+@keyframes goalPop {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.6); color: var(--live-red); }
+  100% { transform: scale(1); }
 }
 
 /* === LEADERBOARD TABLE (left, TV-sized) === */
@@ -214,8 +247,8 @@ h1, h2, h3, h4 {
 .fixtures-column {
   display: flex; flex-direction: column; gap: 4px;
   height: 100%;
-  /* Offset to align with leaderboard first row (after thead) */
-  padding-top: 38px;
+  /* Offset so "Round 1" sits level with the table header */
+  padding-top: 6px;
 }
 .round-group { margin-bottom: 4px; }
 .round-group h3 {
@@ -232,6 +265,12 @@ h1, h2, h3, h4 {
   border-left: 3px solid var(--oatly-white);
   background: rgba(255,255,255,0.45);
 }
+.fixture-card.live {
+  background: rgba(255,255,255,0.75);
+  border-left: 4px solid var(--live-red);
+  box-shadow: 0 0 0 2px rgba(224,57,62,0.25);
+}
+.fixture-card.live .score { color: var(--live-red); }
 .fixture-card .team-abbr {
   flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: 0.82rem; font-family: 'GirdoBlackPro', sans-serif;
@@ -573,6 +612,56 @@ body.admin-body { overflow: auto; }
 }
 .match-submit:active { transform: scale(0.97); }
 .match-submit:disabled { background: var(--oatly-grey); opacity: 0.4; cursor: not-allowed; }
+.match-actions { display: flex; gap: 8px; }
+.match-submit.secondary { background: transparent; color: var(--oatly-black); border: 2px solid var(--oatly-black); padding: 10px; }
+
+/* --- Live game (admin) --- */
+.live-dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--live-red); margin-right: 8px; vertical-align: middle;
+  animation: liveBlink 1.4s ease-in-out infinite;
+}
+@keyframes liveBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.live-pill {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.75rem; text-transform: uppercase;
+  letter-spacing: 0.08em; white-space: nowrap; color: var(--live-red);
+}
+.match-card.is-live { border: 2px solid var(--live-red); background: rgba(255,255,255,0.55); }
+.match-card.is-live .match-teams { margin-bottom: 0; }
+.live-panel {
+  position: sticky; top: 8px; z-index: 40; margin-bottom: 24px;
+  background: rgba(255,255,255,0.85); backdrop-filter: blur(10px);
+  border: 2px solid var(--live-red); border-radius: 16px; padding: 16px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.live-panel-head {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.85rem; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--live-red); text-align: center; margin-bottom: 12px;
+}
+.live-panel-body { display: flex; align-items: flex-start; justify-content: center; gap: 8px; }
+.live-side { flex: 1; text-align: center; min-width: 0; }
+.live-team-name {
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 0.9rem; min-height: 2.4em;
+  display: flex; align-items: center; justify-content: center;
+}
+.live-score-big { font-family: 'GirdoBlackPro', sans-serif; font-size: 4rem; line-height: 1.1; }
+.live-panel-dash { font-family: 'GirdoBlackPro', sans-serif; font-size: 2.5rem; padding-top: 2.6rem; color: var(--text-secondary); }
+.live-buttons { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
+.live-btn {
+  width: 64px; height: 64px; border-radius: 14px; border: 2px solid var(--oatly-black);
+  font-family: 'GirdoBlackPro', sans-serif; font-size: 2rem; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.live-btn.plus { background: var(--oatly-black); color: var(--oatly-white); width: 80px; }
+.live-btn.minus { background: transparent; color: var(--oatly-black); }
+.live-btn:active { transform: scale(0.94); }
+.match-submit.end-game { margin-top: 16px; background: var(--live-red); }
+@media (max-width: 420px) {
+  .live-panel { padding: 12px; }
+  .live-btn { width: 52px; height: 56px; }
+  .live-btn.plus { width: 64px; }
+  .live-buttons { gap: 6px; }
+}
 
 .phase-controls {
   position: fixed; bottom: 0; left: 0; right: 0;

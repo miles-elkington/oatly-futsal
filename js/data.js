@@ -3,38 +3,31 @@
    ============================================ */
 
 const TEAMS = {
-  soulmate:   { name: 'Soulmate FC',              logo: 'assets/branding/teams/soulmate-colour-cropped.png' },
   barrelone:  { name: 'Barrel One',                logo: 'assets/branding/teams/BARREL_LOGO_1538x320.webp' },
-  deadwax:    { name: 'Waxheads',                  logo: 'assets/branding/teams/Deadwax-13.png' },
-  stitch:     { name: 'Higgsfield FC',             logo: 'assets/branding/teams/stitch-logo-8544x1960_1600x.webp' },
-  allpress:   { name: 'Yield United',              logo: 'assets/branding/teams/allpress-logo-brown.svg' },
-  grifter:    { name: 'Grifter FC',                logo: 'assets/branding/teams/GRIFTER-LOGO-NO-SHADE-ORANGE.png' },
-  happyfield: { name: 'Happyfield',                logo: 'assets/branding/teams/Happyfield-logo-small.webp' },
+  skittle:    { name: 'Skittle Lane',              logo: 'assets/branding/teams/skittle-lane.png' },
+  mecca:      { name: 'Mecca Coffee',              logo: 'assets/branding/teams/mecca-coffee.png' },
   brighter:   { name: 'Brighter Solstice United',  logo: 'assets/branding/teams/Brighter solstice United NEW.svg' },
+  deadwax:    { name: 'Deadwax FC',                logo: 'assets/branding/teams/Deadwax-13.png' },
+  grifter:    { name: 'The Orange Goblins',        logo: 'assets/branding/teams/GRIFTER-LOGO-NO-SHADE-ORANGE.png' },
+  soulmate:   { name: 'Soulmate FC',               logo: 'assets/branding/teams/soulmate-colour-cropped.png' },
 };
 
-// 16 round-robin matches (4 rounds x 4 matches)
+// 14 round-robin matches in 5 rounds (each team plays once per round; 4 x 3 games + 1 x 2)
 const FIXTURES = [
-  // Round 1
-  { id: 'rr01', round: 1, home: 'soulmate',   away: 'barrelone' },
-  { id: 'rr02', round: 1, home: 'deadwax',    away: 'stitch' },
-  { id: 'rr03', round: 1, home: 'allpress',   away: 'grifter' },
-  { id: 'rr04', round: 1, home: 'happyfield', away: 'brighter' },
-  // Round 2
-  { id: 'rr05', round: 2, home: 'soulmate',   away: 'deadwax' },
-  { id: 'rr06', round: 2, home: 'barrelone',  away: 'stitch' },
-  { id: 'rr07', round: 2, home: 'allpress',   away: 'happyfield' },
-  { id: 'rr08', round: 2, home: 'grifter',    away: 'brighter' },
-  // Round 3
-  { id: 'rr09', round: 3, home: 'soulmate',   away: 'allpress' },
-  { id: 'rr10', round: 3, home: 'barrelone',  away: 'happyfield' },
-  { id: 'rr11', round: 3, home: 'deadwax',    away: 'grifter' },
-  { id: 'rr12', round: 3, home: 'stitch',     away: 'brighter' },
-  // Round 4
-  { id: 'rr13', round: 4, home: 'soulmate',   away: 'happyfield' },
-  { id: 'rr14', round: 4, home: 'barrelone',  away: 'allpress' },
-  { id: 'rr15', round: 4, home: 'deadwax',    away: 'brighter' },
-  { id: 'rr16', round: 4, home: 'stitch',     away: 'grifter' },
+  { id: 'rr01', round: 1, home: 'barrelone', away: 'skittle' },
+  { id: 'rr02', round: 1, home: 'mecca',     away: 'brighter' },
+  { id: 'rr03', round: 1, home: 'deadwax',   away: 'grifter' },
+  { id: 'rr04', round: 2, home: 'soulmate',  away: 'barrelone' },
+  { id: 'rr05', round: 2, home: 'brighter',  away: 'skittle' },
+  { id: 'rr06', round: 2, home: 'mecca',     away: 'grifter' },
+  { id: 'rr07', round: 3, home: 'soulmate',  away: 'deadwax' },
+  { id: 'rr08', round: 3, home: 'barrelone', away: 'brighter' },
+  { id: 'rr09', round: 3, home: 'grifter',   away: 'skittle' },
+  { id: 'rr10', round: 4, home: 'mecca',     away: 'deadwax' },
+  { id: 'rr11', round: 4, home: 'soulmate',  away: 'brighter' },
+  { id: 'rr12', round: 4, home: 'barrelone', away: 'grifter' },
+  { id: 'rr13', round: 5, home: 'deadwax',   away: 'skittle' },
+  { id: 'rr14', round: 5, home: 'soulmate',  away: 'mecca' },
 ];
 
 // Finals match IDs
@@ -96,28 +89,42 @@ function computeStandings(matches) {
 }
 
 /**
+ * A match is complete once it has a score and isn't currently live
+ */
+function isMatchComplete(m) {
+  return !!m && m.homeScore !== undefined && m.awayScore !== undefined && !m.live;
+}
+
+/**
+ * The match currently being played (only one at a time), or null
+ * @returns {Object|null} { id, home, away, homeScore, awayScore, round? }
+ */
+function getLiveMatch(matches) {
+  const id = Object.keys(matches).find(k => matches[k] && matches[k].live);
+  if (!id) return null;
+  const fix = FIXTURES.find(f => f.id === id);
+  return { id, ...matches[id], round: fix ? fix.round : null };
+}
+
+const NUM_ROUNDS = Math.max(...FIXTURES.map(f => f.round));
+
+/**
  * Determine which round is currently active based on match data
  */
 function getCurrentRound(matches) {
-  for (let round = 1; round <= 4; round++) {
+  for (let round = 1; round <= NUM_ROUNDS; round++) {
     const roundFixtures = FIXTURES.filter(f => f.round === round);
-    const allComplete = roundFixtures.every(f => {
-      const m = matches[f.id];
-      return m && m.homeScore !== undefined && m.awayScore !== undefined;
-    });
+    const allComplete = roundFixtures.every(f => isMatchComplete(matches[f.id]));
     if (!allComplete) return round;
   }
-  return 4; // all complete
+  return NUM_ROUNDS; // all complete
 }
 
 /**
  * Check if all round-robin matches are complete
  */
 function isRoundRobinComplete(matches) {
-  return FIXTURES.every(f => {
-    const m = matches[f.id];
-    return m && m.homeScore !== undefined && m.awayScore !== undefined;
-  });
+  return FIXTURES.every(f => isMatchComplete(matches[f.id]));
 }
 
 /**

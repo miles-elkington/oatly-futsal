@@ -32,6 +32,9 @@
       <div class="phase-label" id="phaseLabel">Round Robin</div>
     </div>
 
+    <!-- Live Game (pinned to top while a game is on) -->
+    <div id="liveGame"></div>
+
     <!-- Round Robin Matches -->
     <div id="roundRobinMatches"></div>
 
@@ -105,66 +108,150 @@
       setTimeout(() => { toast.className = 'toast'; }, 2000);
     }
 
+    // --- Match card (shared by round robin + finals) ---
+    function matchCardHTML(id, home, away) {
+      const m = localMatches[id] || {};
+      const isLive = !!m.live;
+      const hasScore = isMatchComplete(m);
+      const hs = m.homeScore !== undefined ? m.homeScore : 0;
+      const as = m.awayScore !== undefined ? m.awayScore : 0;
+
+      if (isLive) {
+        return `
+          <div class="match-card is-live" id="card-${id}">
+            <div class="match-teams">
+              <span class="match-team-label">${TEAMS[home]?.name || 'TBD'}</span>
+              <span class="live-pill"><span class="live-dot"></span>Live ${hs} - ${as}</span>
+              <span class="match-team-label">${TEAMS[away]?.name || 'TBD'}</span>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-${id}">
+          <div class="match-teams">
+            <span class="match-team-label">${TEAMS[home]?.name || 'TBD'}</span>
+            <span class="match-vs">${hasScore ? 'FT' : 'vs'}</span>
+            <span class="match-team-label">${TEAMS[away]?.name || 'TBD'}</span>
+          </div>
+          <div class="match-scores">
+            <input type="number" class="score-input" id="home-${id}"
+                   min="0" max="99" value="${hs}" inputmode="numeric" pattern="[0-9]*">
+            <span class="score-dash">-</span>
+            <input type="number" class="score-input" id="away-${id}"
+                   min="0" max="99" value="${as}" inputmode="numeric" pattern="[0-9]*">
+          </div>
+          <div class="match-actions">
+            <button class="match-submit secondary" onclick="submitScore('${id}', '${home}', '${away}')">
+              ${hasScore ? 'Update Score' : 'Save Score'}
+            </button>
+            <button class="match-submit" onclick="startGame('${id}', '${home}', '${away}')">
+              ${hasScore ? 'Restart Game' : 'Start Game'}
+            </button>
+          </div>
+        </div>`;
+    }
+
+    // --- Live game panel (big +/- controls) ---
+    function renderLiveGame() {
+      const container = document.getElementById('liveGame');
+      const live = getLiveMatch(localMatches);
+      if (!live) { container.innerHTML = ''; return; }
+
+      const label = live.round ? `Round ${live.round}`
+        : live.id === 'gf' ? 'Grand Final'
+        : live.id === 'sf1' ? 'Semi-Final 1' : 'Semi-Final 2';
+
+      const side = (key, teamId) => `
+        <div class="live-side">
+          <div class="live-team-name">${TEAMS[teamId]?.name || 'TBD'}</div>
+          <div class="live-score-big">${live[key] || 0}</div>
+          <div class="live-buttons">
+            <button class="live-btn minus" onclick="bump('${live.id}', '${key}', -1)" aria-label="Minus one">&minus;</button>
+            <button class="live-btn plus" onclick="bump('${live.id}', '${key}', 1)" aria-label="Plus one">+</button>
+          </div>
+        </div>`;
+
+      container.innerHTML = `
+        <div class="live-panel">
+          <div class="live-panel-head"><span class="live-dot"></span>Live now &middot; ${label}</div>
+          <div class="live-panel-body">
+            ${side('homeScore', live.home)}
+            <span class="live-panel-dash">-</span>
+            ${side('awayScore', live.away)}
+          </div>
+          <button class="match-submit end-game" onclick="endGame('${live.id}')">End Game</button>
+        </div>`;
+    }
+
     // --- Render Round Robin Match Cards ---
     function renderRRMatches() {
       const container = document.getElementById('roundRobinMatches');
       let html = '';
-      let currentRound = 0;
-
-      FIXTURES.forEach(fix => {
-        if (fix.round !== currentRound) {
-          if (currentRound > 0) html += '</div>';
-          currentRound = fix.round;
-          html += `<div class="round-section"><h2>Round ${fix.round}</h2>`;
-        }
-
-        const m = localMatches[fix.id] || {};
-        const hasScore = m.homeScore !== undefined && m.awayScore !== undefined;
-
-        html += `
-          <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-${fix.id}">
-            <div class="match-teams">
-              <span class="match-team-label">${TEAMS[fix.home].name}</span>
-              <span class="match-vs">vs</span>
-              <span class="match-team-label">${TEAMS[fix.away].name}</span>
-            </div>
-            <div class="match-scores">
-              <input type="number" class="score-input" id="home-${fix.id}"
-                     min="0" max="99" value="${hasScore ? m.homeScore : ''}"
-                     inputmode="numeric" pattern="[0-9]*">
-              <span class="score-dash">-</span>
-              <input type="number" class="score-input" id="away-${fix.id}"
-                     min="0" max="99" value="${hasScore ? m.awayScore : ''}"
-                     inputmode="numeric" pattern="[0-9]*">
-            </div>
-            <button class="match-submit" onclick="submitScore('${fix.id}', '${fix.home}', '${fix.away}')">
-              ${hasScore ? 'Update Score' : 'Submit Score'}
-            </button>
-          </div>
-        `;
-      });
-      html += '</div>';
+      for (let round = 1; round <= NUM_ROUNDS; round++) {
+        html += `<div class="round-section"><h2>Round ${round}</h2>`;
+        FIXTURES.filter(f => f.round === round).forEach(fix => {
+          html += matchCardHTML(fix.id, fix.home, fix.away);
+        });
+        html += '</div>';
+      }
       container.innerHTML = html;
     }
 
-    // --- Submit Score ---
-    function submitScore(matchId, homeId, awayId) {
-      const homeScore = document.getElementById(`home-${matchId}`).value;
-      const awayScore = document.getElementById(`away-${matchId}`).value;
-
-      if (homeScore === '' || awayScore === '') {
-        showToast('Enter both scores', true);
-        return;
+    // --- Start a game: 0-0 (or keep existing score), mark live, end any other live game ---
+    function startGame(matchId, homeId, awayId) {
+      const current = getLiveMatch(localMatches);
+      if (current && current.id !== matchId) {
+        const cur = `${TEAMS[current.home]?.name} vs ${TEAMS[current.away]?.name}`;
+        if (!confirm(`${cur} is still live. End it (${current.homeScore || 0}-${current.awayScore || 0}) and start this game?`)) return;
       }
+      const m = localMatches[matchId] || {};
+      if (isMatchComplete(m) && !confirm('This game already has a final score. Reopen it as live?')) return;
 
-      const update = {
+      const updates = {};
+      if (current && current.id !== matchId) updates[`${current.id}/live`] = null;
+      updates[matchId] = {
         home: homeId,
         away: awayId,
-        homeScore: parseInt(homeScore),
-        awayScore: parseInt(awayScore)
+        homeScore: m.homeScore !== undefined ? m.homeScore : 0,
+        awayScore: m.awayScore !== undefined ? m.awayScore : 0,
+        live: true
       };
+      matchesRef.update(updates)
+        .then(() => {
+          showToast('Game started!');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
 
-      matchesRef.child(matchId).set(update)
+    // --- +/- a goal on the live game (saved immediately) ---
+    function bump(matchId, key, delta) {
+      matchesRef.child(`${matchId}/${key}`)
+        .transaction(v => Math.max(0, (parseInt(v) || 0) + delta))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- End the live game: score becomes final ---
+    function endGame(matchId) {
+      const m = localMatches[matchId] || {};
+      if (!confirm(`End game at ${m.homeScore || 0}-${m.awayScore || 0}?`)) return;
+      matchesRef.child(`${matchId}/live`).remove()
+        .then(() => showToast('Full time!'))
+        .catch(err => showToast('Error: ' + err.message, true));
+    }
+
+    // --- Save a score manually (corrections, or games not run live) ---
+    function submitScore(matchId, homeId, awayId) {
+      const homeScore = parseInt(document.getElementById(`home-${matchId}`).value) || 0;
+      const awayScore = parseInt(document.getElementById(`away-${matchId}`).value) || 0;
+
+      matchesRef.child(matchId).set({
+        home: homeId,
+        away: awayId,
+        homeScore: Math.max(0, homeScore),
+        awayScore: Math.max(0, awayScore)
+      })
         .then(() => showToast('Score saved!'))
         .catch(err => showToast('Error: ' + err.message, true));
     }
@@ -196,9 +283,8 @@
       const sf1 = localMatches.sf1 || {};
       const sf2 = localMatches.sf2 || {};
 
-      if (sf1.homeScore === undefined || sf1.awayScore === undefined ||
-          sf2.homeScore === undefined || sf2.awayScore === undefined) {
-        showToast('Complete both semi-finals first', true);
+      if (!isMatchComplete(sf1) || !isMatchComplete(sf2)) {
+        showToast('Finish both semi-finals first', true);
         return;
       }
 
@@ -214,8 +300,8 @@
     // --- Declare Winner ---
     function declareWinner() {
       const gf = localMatches.gf || {};
-      if (gf.homeScore === undefined || gf.awayScore === undefined) {
-        showToast('Enter grand final score first', true);
+      if (!isMatchComplete(gf)) {
+        showToast('Finish the grand final first', true);
         return;
       }
       if (parseInt(gf.homeScore) === parseInt(gf.awayScore)) {
@@ -242,63 +328,15 @@
       const container = document.getElementById('finalsMatches');
       let html = '';
 
-      // Semi-Finals
       ['sf1', 'sf2'].forEach((id, i) => {
         const m = localMatches[id] || {};
         if (!m.home) return;
-        const hasScore = m.homeScore !== undefined && m.awayScore !== undefined;
-        html += `
-          <div class="round-section"><h2>Semi-Final ${i + 1}</h2>
-            <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-${id}">
-              <div class="match-teams">
-                <span class="match-team-label">${TEAMS[m.home]?.name || 'TBD'}</span>
-                <span class="match-vs">vs</span>
-                <span class="match-team-label">${TEAMS[m.away]?.name || 'TBD'}</span>
-              </div>
-              <div class="match-scores">
-                <input type="number" class="score-input" id="home-${id}"
-                       min="0" max="99" value="${hasScore ? m.homeScore : ''}"
-                       inputmode="numeric" pattern="[0-9]*">
-                <span class="score-dash">-</span>
-                <input type="number" class="score-input" id="away-${id}"
-                       min="0" max="99" value="${hasScore ? m.awayScore : ''}"
-                       inputmode="numeric" pattern="[0-9]*">
-              </div>
-              <button class="match-submit" onclick="submitScore('${id}', '${m.home}', '${m.away}')">
-                ${hasScore ? 'Update Score' : 'Submit Score'}
-              </button>
-            </div>
-          </div>
-        `;
+        html += `<div class="round-section"><h2>Semi-Final ${i + 1}</h2>${matchCardHTML(id, m.home, m.away)}</div>`;
       });
 
-      // Grand Final
       const gf = localMatches.gf || {};
       if (gf.home) {
-        const hasScore = gf.homeScore !== undefined && gf.awayScore !== undefined;
-        html += `
-          <div class="round-section"><h2>Grand Final</h2>
-            <div class="match-card ${hasScore ? 'submitted' : ''}" id="card-gf">
-              <div class="match-teams">
-                <span class="match-team-label">${TEAMS[gf.home]?.name || 'TBD'}</span>
-                <span class="match-vs">vs</span>
-                <span class="match-team-label">${TEAMS[gf.away]?.name || 'TBD'}</span>
-              </div>
-              <div class="match-scores">
-                <input type="number" class="score-input" id="home-gf"
-                       min="0" max="99" value="${hasScore ? gf.homeScore : ''}"
-                       inputmode="numeric" pattern="[0-9]*">
-                <span class="score-dash">-</span>
-                <input type="number" class="score-input" id="away-gf"
-                       min="0" max="99" value="${hasScore ? gf.awayScore : ''}"
-                       inputmode="numeric" pattern="[0-9]*">
-              </div>
-              <button class="match-submit" onclick="submitScore('gf', '${gf.home}', '${gf.away}')">
-                ${hasScore ? 'Update Score' : 'Submit Score'}
-              </button>
-            </div>
-          </div>
-        `;
+        html += `<div class="round-section"><h2>Grand Final</h2>${matchCardHTML('gf', gf.home, gf.away)}</div>`;
       }
 
       container.innerHTML = html;
@@ -347,6 +385,7 @@
     // --- Firebase Listeners ---
     matchesRef.on('value', (snapshot) => {
       localMatches = snapshot.val() || {};
+      renderLiveGame();
 
       if (localPhase === 'roundRobin') {
         renderRRMatches();
