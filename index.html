@@ -514,7 +514,7 @@
     }
 
     function getSFWinner(sf) {
-      if (!sf || sf.homeScore === undefined || sf.awayScore === undefined) return null;
+      if (!isMatchComplete(sf)) return null; // no winner until End Game
       const hs = parseInt(sf.homeScore);
       const as = parseInt(sf.awayScore);
       if (isNaN(hs) || isNaN(as)) return null;
@@ -531,8 +531,8 @@
       populateBracketTeam('sf2Home', sf2.home, sf2.homeScore);
       populateBracketTeam('sf2Away', sf2.away, sf2.awayScore);
 
-      applyWinnerLoser('sf1Home', 'sf1Away', sf1.homeScore, sf1.awayScore);
-      applyWinnerLoser('sf2Home', 'sf2Away', sf2.homeScore, sf2.awayScore);
+      applyWinnerLoser('sf1Home', 'sf1Away', sf1);
+      applyWinnerLoser('sf2Home', 'sf2Away', sf2);
 
       // Auto-populate GF from SF winners (client-side display)
       const sf1Winner = getSFWinner(sf1);
@@ -546,18 +546,19 @@
 
       populateBracketTeam('gfHome', gfHome, gfHomeScore);
       populateBracketTeam('gfAway', gfAway, gfAwayScore);
-      applyWinnerLoser('gfHome', 'gfAway', gfHomeScore, gfAwayScore);
+      applyWinnerLoser('gfHome', 'gfAway', gf);
     }
 
-    function applyWinnerLoser(homeId, awayId, homeScore, awayScore) {
+    function applyWinnerLoser(homeId, awayId, match) {
       const homeEl = document.getElementById(homeId);
       const awayEl = document.getElementById(awayId);
       homeEl.classList.remove('winner', 'loser');
       awayEl.classList.remove('winner', 'loser');
 
-      if (homeScore === undefined || awayScore === undefined) return;
-      const hs = parseInt(homeScore);
-      const as = parseInt(awayScore);
+      // Only mark winner/loser once the game has ended (not while live)
+      if (!isMatchComplete(match)) return;
+      const hs = parseInt(match.homeScore);
+      const as = parseInt(match.awayScore);
       if (isNaN(hs) || isNaN(as)) return;
 
       if (hs > as) {
