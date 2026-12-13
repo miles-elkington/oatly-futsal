@@ -17,16 +17,8 @@
   <!-- Toast -->
   <div class="toast" id="toast"></div>
 
-  <!-- PIN Gate -->
-  <div class="pin-gate" id="pinGate">
-    <img src="assets/branding/oatly/LOGO A/Oatly_logo_A_sRGB_Black.png" alt="Oatly" style="height:60px; margin-bottom:20px;">
-    <h1>Admin Access</h1>
-    <input type="password" class="pin-input" id="pinInput" placeholder="PIN" inputmode="numeric">
-    <button class="match-submit" style="width:200px;" onclick="checkPin()">Enter</button>
-  </div>
-
   <!-- Admin Panel -->
-  <div class="admin-container" id="adminPanel">
+  <div class="admin-container active" id="adminPanel">
     <div class="admin-header">
       <h1>Joga Bonit<span class="highlight">OAT</span> Scorer</h1>
       <div class="phase-label" id="phaseLabel">Round Robin</div>
@@ -71,34 +63,8 @@
     // Admin Logic
     // ==========================================
 
-    const ADMIN_PIN = 'oatly2026';
     let localMatches = {};
     let localPhase = 'roundRobin';
-
-    // --- PIN Check ---
-    function checkPin() {
-      const pin = document.getElementById('pinInput').value;
-      // Also allow query param: ?pin=oatly2026
-      if (pin === ADMIN_PIN || new URLSearchParams(window.location.search).get('pin') === ADMIN_PIN) {
-        document.getElementById('pinGate').style.display = 'none';
-        document.getElementById('adminPanel').classList.add('active');
-      } else {
-        showToast('Incorrect PIN', true);
-      }
-    }
-
-    // Auto-check query param on load
-    if (new URLSearchParams(window.location.search).get('pin') === ADMIN_PIN) {
-      document.addEventListener('DOMContentLoaded', () => {
-        document.getElementById('pinGate').style.display = 'none';
-        document.getElementById('adminPanel').classList.add('active');
-      });
-    }
-
-    // Allow Enter key on PIN input
-    document.getElementById('pinInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') checkPin();
-    });
 
     // --- Toast ---
     function showToast(msg, isError) {
