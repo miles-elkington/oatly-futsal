@@ -157,7 +157,7 @@
       for (let round = 1; round <= NUM_ROUNDS; round++) {
         html += `<div class="round-section"><h2>Round ${round}</h2>`;
         FIXTURES.filter(f => f.round === round).forEach(fix => {
-          html += matchCardHTML(fix.id, fix.home, fix.away);
+          html += `<div class="match-time">${fix.time}</div>` + matchCardHTML(fix.id, fix.home, fix.away);
         });
         html += '</div>';
       }

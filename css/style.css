@@ -586,6 +586,7 @@ body.admin-body { overflow: auto; }
   font-size: 1rem; color: var(--oatly-blue-dark); letter-spacing: 0.1em;
   margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid rgba(0,0,0,0.1);
 }
+.match-time { font-size: 0.8rem; font-weight: 700; color: var(--oatly-blue-dark); margin: 10px 0 4px; opacity: 0.7; }
 .match-card {
   background: rgba(255,255,255,0.4); backdrop-filter: blur(4px); border-radius: 12px;
   padding: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.5);

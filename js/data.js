@@ -4,7 +4,6 @@
 
 const TEAMS = {
   barrelone:  { name: 'Barrel One',                logo: 'assets/branding/teams/BARREL_LOGO_1538x320.webp' },
-  skittle:    { name: 'Skittle Lane',              logo: 'assets/branding/teams/skittle-lane.png' },
   mecca:      { name: 'Mecca Coffee',              logo: 'assets/branding/teams/mecca-coffee.png' },
   brighter:   { name: 'Brighter Solstice United',  logo: 'assets/branding/teams/Brighter solstice United NEW.svg' },
   deadwax:    { name: 'Deadwax FC',                logo: 'assets/branding/teams/Deadwax-13.png' },
@@ -12,22 +11,20 @@ const TEAMS = {
   soulmate:   { name: 'Soulmate FC',               logo: 'assets/branding/teams/soulmate-colour-cropped.png' },
 };
 
-// 14 round-robin matches in 5 rounds (each team plays once per round; 4 x 3 games + 1 x 2)
+// 12 round-robin matches in 4 rounds of 3 (each team plays once per round, 4 games each)
 const FIXTURES = [
-  { id: 'rr01', round: 1, home: 'barrelone', away: 'skittle' },
-  { id: 'rr02', round: 1, home: 'mecca',     away: 'brighter' },
-  { id: 'rr03', round: 1, home: 'deadwax',   away: 'grifter' },
-  { id: 'rr04', round: 2, home: 'soulmate',  away: 'barrelone' },
-  { id: 'rr05', round: 2, home: 'brighter',  away: 'skittle' },
-  { id: 'rr06', round: 2, home: 'mecca',     away: 'grifter' },
-  { id: 'rr07', round: 3, home: 'soulmate',  away: 'deadwax' },
-  { id: 'rr08', round: 3, home: 'barrelone', away: 'brighter' },
-  { id: 'rr09', round: 3, home: 'grifter',   away: 'skittle' },
-  { id: 'rr10', round: 4, home: 'mecca',     away: 'deadwax' },
-  { id: 'rr11', round: 4, home: 'soulmate',  away: 'brighter' },
-  { id: 'rr12', round: 4, home: 'barrelone', away: 'grifter' },
-  { id: 'rr13', round: 5, home: 'deadwax',   away: 'skittle' },
-  { id: 'rr14', round: 5, home: 'soulmate',  away: 'mecca' },
+  { id: 'rr01', round: 1, time: '5:00', home: 'soulmate',  away: 'barrelone' },
+  { id: 'rr02', round: 1, time: '5:10', home: 'mecca',     away: 'grifter' },
+  { id: 'rr03', round: 1, time: '5:20', home: 'deadwax',   away: 'brighter' },
+  { id: 'rr04', round: 2, time: '5:30', home: 'soulmate',  away: 'mecca' },
+  { id: 'rr05', round: 2, time: '5:40', home: 'barrelone', away: 'deadwax' },
+  { id: 'rr06', round: 2, time: '5:50', home: 'grifter',   away: 'brighter' },
+  { id: 'rr07', round: 3, time: '6:00', home: 'soulmate',  away: 'deadwax' },
+  { id: 'rr08', round: 3, time: '6:10', home: 'mecca',     away: 'brighter' },
+  { id: 'rr09', round: 3, time: '6:20', home: 'barrelone', away: 'grifter' },
+  { id: 'rr10', round: 4, time: '6:30', home: 'soulmate',  away: 'grifter' },
+  { id: 'rr11', round: 4, time: '6:40', home: 'mecca',     away: 'deadwax' },
+  { id: 'rr12', round: 4, time: '6:50', home: 'barrelone', away: 'brighter' },
 ];
 
 // Finals match IDs

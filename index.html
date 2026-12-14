@@ -357,8 +357,7 @@
         const ptsChanged = prev.pts !== undefined && prev.pts !== s.pts;
 
         var logoStyle = '';
-        if (s.id === 'skittle') logoStyle = ' style="height:60px;max-width:200px"';
-        else if (s.id === 'mecca') logoStyle = ' style="height:28px;max-width:180px"';
+        if (s.id === 'mecca') logoStyle = ' style="height:28px;max-width:180px"';
         else if (s.id === 'soulmate') logoStyle = ' style="height:56px;max-width:200px"';
         else if (s.id === 'barrelone') logoStyle = ' style="height:46px"';
         else if (s.id === 'brighter') logoStyle = ' style="height:64px;max-width:260px;filter:brightness(0)"';
@@ -437,7 +436,7 @@
       let html = '';
       for (let round = 1; round <= NUM_ROUNDS; round++) {
         const roundFixtures = FIXTURES.filter(f => f.round === round);
-        html += '<div class="round-group"><h3>Round ' + round + '</h3>';
+        html += '<div class="round-group"><h3>Round ' + round + ' &middot; ' + roundFixtures[0].time + '</h3>';
         roundFixtures.forEach(fix => {
           const m = matches[fix.id];
           const isLive = !!(m && m.live);
